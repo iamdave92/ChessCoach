@@ -1,0 +1,70 @@
+'use strict'
+// Build produces one complete, immutable offline cache per release and path.
+const base = self.registration.scope
+const assets = __ASSETS__
+const prefix = 'opening-coach:' + new URL(base).pathname + ':'
+const version = '__VERSION__'
+const cacheName = prefix + version
+const href = name => new URL(name,base).href
+const files = Object.keys(assets)
+async function announce(message){
+ const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true})
+ for(const client of windows) if(client.url.startsWith(base))client.postMessage(message)
+}
+async function verified(name){
+ const response=await fetch(href(name==="./"?"offline.txt":name),{cache:'reload',credentials:'same-origin'})
+ if(!response.ok || new URL(response.url).origin!==self.location.origin)throw Error(name)
+ const bytes=await response.clone().arrayBuffer()
+ const digest=await crypto.subtle.digest('SHA-256',bytes)
+ const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+ if(actual!==assets[name])throw Error('Content changed: '+name)
+ if(name==='./')return new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}})
+ return response
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ let done=0, cursor=0
+ async function lane(){
+  while(cursor<files.length){
+   const key=files[cursor++]
+   const response=await verified(key)
+   await cache.put(href(key),response)
+   if(++done%8===0)await announce({type:'progress',done,total:files.length})
+  }
+ }
+ try{await Promise.all(Array.from({length:5},lane))}
+ catch(error){await announce({type:'failed',reason:error.message});throw error}
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ const keys=await caches.keys()
+ await Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k)))
+ await self.clients.claim()
+ await announce({type:'ready',version})
+})()))
+self.addEventListener('message',e=>{
+ if(e.data==='status')e.waitUntil((async()=>{
+  const c=await caches.open(cacheName)
+  const keys=new Set((await c.keys()).map(r=>r.url))
+  const missing=files.filter(f=>!keys.has(href(f)))
+  try{
+   for(const name of missing)await c.put(href(name),await verified(name))
+   e.source.postMessage({type:'ready',version})
+  }catch(_){e.source.postMessage({type:'failed'})}
+ })())
+ if(e.data==='apply')e.waitUntil(self.skipWaiting())
+})
+self.addEventListener('fetch',e=>{
+ const r=e.request,url=new URL(r.url)
+ if(r.method!=='GET'||!url.href.startsWith(base))return
+ const rel=url.pathname.slice(new URL(base).pathname.length)
+ const name=(rel===''||rel==='index.html')?'./':rel
+ if(!Object.hasOwnProperty.call(assets,name))return
+ e.respondWith((async()=>{
+  const cache=await caches.open(cacheName)
+  const found=await cache.match(href(name),{ignoreVary:true})
+  if(found)return found
+  const response=await verified(name)
+  await cache.put(href(name),response.clone())
+  return response
+ })())
+})

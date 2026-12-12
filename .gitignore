@@ -1,0 +1,9 @@
+build/
+.gradle/
+.idea/
+local.properties
+*.p12
+*.jks
+*.keystore
+OpeningCoach.json
+__pycache__/

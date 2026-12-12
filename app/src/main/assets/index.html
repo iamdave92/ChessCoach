@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="worker-src blob:; default-src 'none'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Opening Coach</title>
+    <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="mobile.css" /></head>
+  <body>
+    <header>
+      <button class="brand" onclick="go('Home')"><i id="logo"></i><span>Opening Coach</span></button>
+      <nav aria-label="Main"></nav>
+      <button aria-label="Player and settings" id="profile" onclick="settings()"></button>
+    </header>
+    <main></main>
+    <div id="overlay"></div>
+    <script>
+      var exports = {}
+    </script>
+    <script src="chess.js"></script>
+    <script src="lines.js"></script>
+    <script src="pieces.js"></script>
+    <script src="extra.js"></script>
+    <script src="tactics.js"></script>
+    <script src="platform.js"></script><script src="app.js"></script>
+    <script src="studio.js"></script>
+    <script src="puzzles.js"></script>
+    <script src="family.js"></script>
+    <script>
+      initApp()
+    </script>
+  </body>
+</html>
