@@ -24,12 +24,15 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
-            blockNetworkLoads = true
+            blockNetworkLoads = false
         }
         val files = assets.list("")!!.toSet()
         view.webViewClient = object: WebViewClient() {
             override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest) = true
-            override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): WebResourceResponse {
+            override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): WebResourceResponse? {
+                val remote = req.url
+                if (remote.scheme == "https" && remote.port == -1 &&
+                    remote.host in setOf("firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com")) return null
                 val name = req.url.toString().removePrefix(origin)
                 if (req.url.toString() != origin + name || name !in files) return WebResourceResponse("text/plain","UTF-8",null)
                 val type = when(name.substringAfterLast('.')) {

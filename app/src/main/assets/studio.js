@@ -67,26 +67,21 @@ function reward(points, kind) {
   let a = (user().ach ??= {})
   a.xp = (a.xp || 0) + points
   if (kind) a[kind] = (a[kind] || 0) + 1
+  FamilySync.record({ kind: 'reward', points, award: kind, daily: lab?.daily ? user().daily : null })
   save()
 }
 function studioHTML() {
+  if (lab?.type.startsWith('deep')) return deep.screen()
   if (lab?.type === 'puzzle') return puzzleScreen()
   if (!lab) {
     let d = user().daily,
       completed = d?.date === day() ? d.k : 0
     let tools = [
       ['Daily challenge', completed + ' / 17 · Review, learn and recognize positions.', 'dailyStart()'],
-      [
-        'Opening explorer',
-        'Choose lines, play either side and follow randomized replies.',
-        'selectLines()',
-      ],
+      ['Opening Deep Dive', 'Recognize mistakes, compare moves and practice the response.', 'deep.menu()'],
+      ['Opening explorer', 'Choose lines, play either side and follow randomized replies.', 'selectLines()'],
       ['Trap library', 'Play the combination or prevent it. Twelve guided positions.', 'trapMenu()'],
-      [
-        'Surprise mistakes',
-        'Spot a tactical opportunity during regular opening practice.',
-        'surprise()',
-      ],
+      ['Surprise mistakes', 'Spot a tactical opportunity during regular opening practice.', 'surprise()'],
       ['Recognition quiz', 'Identify the opening, the variation or the idea.', 'quizMenu()'],
       ['My repertoire', 'Play both sides to build and train branching lines.', 'books()'],
       [
@@ -195,6 +190,7 @@ function recordMove(m) {
   sound(470)
 }
 function labMove(m) {
+  if (lab.type === 'deep') return deep.move(m)
   if (lab.type === 'puzzle') return puzzleMove(m)
   let a = lab
   if (a.type === 'edit') {
@@ -248,9 +244,7 @@ function finishLab() {
     total = a.marks.length
   let all = n === total
   let matched = a.pool?.find((i) => lines[i].moves.join(' ') === a.g.history().join(' '))
-  let trap = a.tactics?.find(
-    (t) => t.pre.concat(t.error, t.answer).join(' ') === a.g.history().join(' '),
-  )
+  let trap = a.tactics?.find((t) => t.pre.concat(t.error, t.answer).join(' ') === a.g.history().join(' '))
   let note = trap
     ? trap.name + '. ' + trap.why
     : matched != null
@@ -329,6 +323,7 @@ function pickRun() {
     return
   }
   user().pool = ids
+  FamilySync.record({ kind: 'pool', ids })
   save()
   explore(ids, side, $('#tactical').checked)
 }
@@ -454,16 +449,13 @@ function dailyStart() {
       ts = mix(traps.map((_, i) => i))
     let tasks = []
     for (let i = 0; i < 5; i++)
-      tasks.push([
-        'weak',
-        weak[i]?.id ?? ids[i],
-        weak[i]?.p ?? random(positions(lines[ids[i]]).slice(2)),
-      ])
+      tasks.push(['weak', weak[i]?.id ?? ids[i], weak[i]?.p ?? random(positions(lines[ids[i]]).slice(2))])
     for (let i = 0; i < 3; i++) tasks.push(['review', reviews[i] ?? ids[i + 5]])
     for (let i = 0; i < 2; i++) tasks.push(['new', freshIds[i] ?? ids[i + 8]])
     tasks.push(['trap', ts[0], false], ['trap', ts[1], true])
     for (let i = 0; i < 5; i++) tasks.push(['quiz', i, ids[10 + i]])
     u.daily = d = { date: day(), k: 0, good: 0, tasks }
+    FamilySync.record({ kind: 'daily', daily: d })
     save()
   }
   if (d.k === 17) {
@@ -505,6 +497,7 @@ function newBook() {
     side: $('#bookside').value,
     paths: [],
   })
+  FamilySync.book(list[list.length - 1])
   save()
   editBook(list.length - 1)
 }
@@ -525,6 +518,7 @@ function storeBranch() {
     paths = a.book.paths
   if (!paths.some((p) => prefix(h, p))) {
     a.book.paths = paths.filter((p) => !prefix(p, h)).concat([h])
+    FamilySync.book(a.book, h)
     save()
   }
   paint()
@@ -550,6 +544,7 @@ function confirmCut() {
     h = a.g.history()
   a.book.paths = a.book.paths.filter((p) => !prefix(h, p))
   a.g.undo()
+  FamilySync.book(a.book, h, true)
   closeModal()
   if (a.g.history().length) storeBranch()
   rewind(a.g.history().length)

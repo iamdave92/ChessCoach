@@ -59,7 +59,7 @@ const day = () => {
 }
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(data))
+    FamilySync.persist()
   } catch (e) {
     modal('Storage full', '<p>Changes could not be saved. Export a backup before closing the app.</p>')
   }
@@ -90,9 +90,7 @@ function compile(l) {
   return seq
 }
 const family = (i) =>
-  lines
-    .map((l, j) => j)
-    .filter((j) => (i >= built ? j === i : lines[j].name === lines[i].name && j < built))
+  lines.map((l, j) => j).filter((j) => (i >= built ? j === i : lines[j].name === lines[i].name && j < built))
 const positions = (l) =>
   compile(l)
     .map((m, i) => (m.color === l.side ? i : -1))
@@ -153,6 +151,7 @@ function go(p) {
   }
   closeModal()
   page = p
+  FamilySync.navigate()
   chosen = flash = ''
   drag = null
   render()
@@ -184,7 +183,7 @@ function render() {
               : page === 'Progress'
                 ? progressPage()
                 : home()
-  document.body.classList.toggle('playing',!!$('.board'))
+  document.body.classList.toggle('playing', !!$('.board'))
   if (page === 'Train') {
     let el = $('.moves')
     if (el) el.scrollTop = el.scrollHeight
@@ -199,11 +198,7 @@ function render() {
           [
             {
               transform:
-                'translate(' +
-                (a.offsetLeft - b.offsetLeft) +
-                'px,' +
-                (a.offsetTop - b.offsetTop) +
-                'px)',
+                'translate(' + (a.offsetLeft - b.offsetLeft) + 'px,' + (a.offsetTop - b.offsetTop) + 'px)',
             },
             { transform: 'none' },
           ],
@@ -248,7 +243,8 @@ function square(i, side) {
 }
 function grid(g, side, mini = false) {
   let html = '',
-    m = mini || page === 'Studio' || s.done || waiting() ? null : expected(),
+    teaching = !mini && page === 'Studio' && lab?.type === 'deep',
+    m = teaching ? deep.guideMove() : mini || page === 'Studio' || s.done || waiting() ? null : expected(),
     last = page === 'Studio' ? lab?.last : mini || !s.ply ? null : compile(line())[s.ply - 1]
   for (let i = 0; i < 64; i++) {
     let q = square(i, side),
@@ -263,13 +259,13 @@ function grid(g, side, mini = false) {
     if (flash === q) cl += ' wrong'
     if (
       m &&
-      (s.mode === 'Learn' || s.hint) &&
-      (m.from === q || ((s.hint === 2 || s.mode === 'Learn') && m.to === q))
+      (teaching || s.mode === 'Learn' || s.hint) &&
+      (m.from === q || ((teaching || s.hint === 2 || s.mode === 'Learn') && m.to === q))
     )
       cl += ' hint'
     html += `<button class="${cl}" data-q="${q}" id="sq${q}" aria-label="${q} ${p ? color(p.color) + ' ' + names[p.type] : 'empty'}">${sprite(p)}${data.coords && i % 8 === 0 ? '<span class="rank">' + q[1] + '</span>' : ''}${data.coords && i >= 56 ? '<span class="file">' + q[0] + '</span>' : ''}</button>`
   }
-  if (m && (s.mode === 'Learn' || s.hint === 2)) {
+  if (m && (teaching || s.mode === 'Learn' || s.hint === 2)) {
     function xy(q) {
       let x = 'abcdefgh'.indexOf(q[0]),
         y = 8 - Number(q[1])
@@ -485,23 +481,9 @@ function finish(fail = false) {
   s.fail = fail
   s.ended = Date.now()
   if (full()) {
-    let t = user().stats[s.id] || { best: 0, tries: 0, streak: 0, days: [], boxes: {}, level: 0 }
-    t.tries++
-    t.last = score()
-    t.best = Math.max(t.best, t.last)
-    t.streak = t.last === 100 ? t.streak + 1 : 0
-    if (!t.streak) t.days = []
-    if (t.streak > 3 && !t.days.includes(day()) && t.days.length < 3) t.days.push(day())
-    t.level = t.last === 100 ? Math.min(5, t.level + 1) : 0
-    t.due = day() + [0, 1, 3, 7, 14, 30][t.level]
-    s.marks.forEach((ok, k) => {
-      let pos = s.targets[k],
-        b = t.boxes[pos] || [0, 0]
-      b[0] += Number(ok)
-      b[1]++
-      t.boxes[pos] = b
-    })
-    user().stats[s.id] = t
+    const e = { kind: 'line', line: s.id, score: score(), targets: s.targets, marks: s.marks, day: day() }
+    applyLine(user(), e)
+    FamilySync.record(e)
   }
   save()
   render()
@@ -585,16 +567,14 @@ function explain(m) {
   if (m.san === 'Nf6' && m.from === 'g8')
     return 'Bring your knight toward the center, where it controls e4 and d5.'
   if (m.san === 'Nc6' && m.from === 'b8') return 'Develop a knight and add control over d4 and e5.'
-  if (m.san === 'Bg7' && m.from === 'f8')
-    return 'Set the bishop on the long diagonal toward the queenside.'
+  if (m.san === 'Bg7' && m.from === 'f8') return 'Set the bishop on the long diagonal toward the queenside.'
   if (m.san === 'Bg2' && m.from === 'f1') return 'Put the bishop on the long diagonal toward a8.'
   if (m.san === 'g6' && m.from === 'g7') return 'Make room for your bishop on g7.'
   if (m.san === 'g3' && m.from === 'g2') return 'Make room for your bishop on g2.'
   if (m.san === 'Bf4' && m.from === 'c1')
     return 'Activate your dark-square bishop before closing its path with e3.'
   if (m.san === 'Bc4' && m.from === 'f1') return 'Place the bishop on the diagonal toward f7.'
-  if (m.san === 'a6' && s.id === 20)
-    return 'Keep White’s pieces off b5 and prepare a queenside expansion.'
+  if (m.san === 'a6' && s.id === 20) return 'Keep White’s pieces off b5 and prepare a queenside expansion.'
 
   if (m.san.startsWith('O-O'))
     return 'Castle to move your king toward the edge and bring a rook closer to the center.'
@@ -612,11 +592,7 @@ function explain(m) {
     )
   if (m.san.includes('+'))
     return (
-      'Move the ' +
-      names[m.piece] +
-      ' to ' +
-      m.to +
-      ' with check. Your opponent must respond to the threat.'
+      'Move the ' + names[m.piece] + ' to ' + m.to + ' with check. Your opponent must respond to the threat.'
     )
   if (line().tip) return line().tip
   const after = new Chess(game.fen())
@@ -625,8 +601,7 @@ function explain(m) {
     .board()
     .flat()
     .filter(
-      (v) =>
-        v && v.color !== m.color && v.type !== 'p' && after.attackers(v.square, m.color).includes(m.to),
+      (v) => v && v.color !== m.color && v.type !== 'p' && after.attackers(v.square, m.color).includes(m.to),
     )
   if (threats.length)
     return (
@@ -777,7 +752,7 @@ function choose(i) {
     l = lines[i]
   modal(
     l.name,
-    `<p>${color(l.side)} · Choose a variation</p>${ids.map((j) => `<button class="row between rule" onclick="options(${j})"><div><h3>${esc(lines[j].variation)}</h3><small>${positions(lines[j]).length} moves · ${mastery(stat(j))}</small></div>${best(j)}</button>`).join('')}
+    `<p>${color(l.side)} · Choose a variation</p>${deep.shortcut(i)}${ids.map((j) => `<button class="row between rule" onclick="options(${j})"><div><h3>${esc(lines[j].variation)}</h3><small>${positions(lines[j]).length} moves · ${mastery(stat(j))}</small></div>${best(j)}</button>`).join('')}
  ${ids.length > 1 ? `<button class="btn primary" onclick="explore(family(${i}),lines[${i}].side,false)">Shuffle variations ${icon('arrow')}</button><small>Play from memory. The opponent chooses a line and its name stays hidden until the end.</small>` : ''}`,
   )
 }
@@ -788,6 +763,7 @@ function options(i) {
     l.variation,
     `<p>${esc(l.name)} · ${color(l.side)}</p><label class="row between">Length<select id="depth"><option value="0">Full line · ${n} moves</option>${Array.from({ length: n - 1 }, (_, k) => '<option value="' + (k + 1) + '">First ' + (k + 1) + '</option>').join('')}</select></label>
  ${modes.map((m) => `<button class="btn ${m === 'Practice' ? 'primary' : ''}" onclick="start(${i},'${m}',false,null,Number($('#depth').value))">${m}</button>`).join('')}
+ ${deep.shortcut(i)}
  ${openingButton(i)}
  <small>Learn shows the moves. Practice adds help after mistakes. Test gives no automatic hints. Only full Practice and Test runs update personal bests.</small>`,
   )
@@ -804,6 +780,7 @@ function openings() {
         (filter === 'Untrained' && family(i).some((j) => !stat(j))),
     )
   return `<div class="row between wrap"><div><h1>Opening library</h1><p>Choose a line to learn or practice.</p></div><button class="btn" onclick="importer()">+ Import PGN</button></div>
+ <button class="deepEntry" onclick="deep.menu()"><span><b>Opening Deep Dive</b><small>Compare mistakes and practice the response</small></span>${icon('arrow')}</button>
  <div class="filters">${['All', 'White', 'Black', 'Untrained', 'Imported'].map((f) => `<button class="${filter === f ? 'on' : ''}" onclick="filter='${f}';render()">${f}</button>`).join('')}</div>
  <div class="grid">${ids.map((i) => tile(i, true)).join('') || '<p>No openings in this view.</p>'}</div>`
 }
@@ -907,8 +884,9 @@ function settings() {
        `<label class="row between">${t}<input type="checkbox" ${data[k] ? 'checked' : ''} onchange="preference('${k}',this.checked)"></label>`,
    )
    .join('')}
+ ${FamilySync.button()}
  ${browserSettings()}<div class="actions"><button class="btn" onclick="backup()">Export backup</button><button class="btn" onclick="restoreForm()">Restore</button></div>
- <button class="link" onclick="credits()">Opening Coach 4.0 · Credits</button>
+ <button class="link" onclick="credits()">Opening Coach 5.1 · Credits</button>
  <button class="btn primary" onclick="closeModal()">Done</button>`,
   )
 }
@@ -924,8 +902,14 @@ function addProfile(rename) {
     $('#msg').textContent = 'Enter a unique name.'
     return
   }
-  if (rename) user().name = name
-  else data.users.push(fresh(name))
+  if (rename) {
+    user().name = name
+    FamilySync.record({ kind: 'rename', name })
+  } else {
+    const u = fresh(name)
+    data.users.push(u)
+    FamilySync.addUser(u)
+  }
   switchUser(rename ? data.active : data.users.length - 1)
 }
 function switchUser(i) {
@@ -979,6 +963,7 @@ function importLine() {
     let l = { name, variation: 'Imported PGN', moves, side }
     compile(l)
     data.custom.push(l)
+    FamilySync.addLine(l)
     lines.push(l)
     save()
     filter = 'Imported'
@@ -989,7 +974,7 @@ function importLine() {
   }
 }
 function backup() {
-  let json = JSON.stringify(data)
+  let json = FamilySync.backup()
   if (window.Device) {
     Device.backup(json)
     return
@@ -1003,88 +988,100 @@ function backup() {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000)
 }
 function restoreForm() {
+  if (FamilySync.connected())
+    return modal(
+      'Restore backup',
+      '<p>Export a backup and disconnect Family Sync before restoring. Restore only changes this device.</p>' +
+        FamilySync.button(),
+    )
   modal(
     'Restore backup',
     '<p>Choose an Opening Coach JSON export. Restoring replaces all profiles and imported lines on this device.</p><input type="file" onchange="readText(this,true)"><p id="msg" class="red"></p>',
   )
 }
+function validateData(d) {
+  migrate(d)
+
+  const check = (x) => {
+      if (!x) throw Error()
+    },
+    nat = (x) => Number.isSafeInteger(x) && x >= 0
+  check(
+    d.version === 1 &&
+      Array.isArray(d.users) &&
+      nat(d.active) &&
+      d.users[d.active] &&
+      Array.isArray(d.custom) &&
+      [0, 1, 2].includes(d.theme) &&
+      [0, 250, 550, 1200].includes(d.speed),
+  )
+  for (let l of d.custom) {
+    check(
+      typeof l.name === 'string' &&
+        typeof l.variation === 'string' &&
+        ['w', 'b'].includes(l.side) &&
+        Array.isArray(l.moves) &&
+        l.moves.length <= 200 &&
+        !('seq' in l),
+    )
+    check(l.moves.every((m) => typeof m === 'string' && /^[a-zA-Z0-9=+#-]+$/.test(m)))
+    check(positions(l).length)
+  }
+  let all = lines.slice(0, built).concat(d.custom)
+  for (let u of d.users) {
+    deep.validate(u, check, nat)
+    validateStudio(u, check, all, nat)
+    validatePuzzleStats(u, check, nat)
+    check(
+      typeof u.name === 'string' &&
+        u.name.length &&
+        u.stats &&
+        Object.getPrototypeOf(u.stats) === Object.prototype,
+    )
+    for (let [id, t] of Object.entries(u.stats)) {
+      check(
+        nat(+id) &&
+          String(+id) === id &&
+          all[id] &&
+          [t.best, t.last, t.tries, t.streak, t.due, t.level].every(nat) &&
+          t.level <= 5 &&
+          Array.isArray(t.days),
+      )
+      for (let [p, v] of Object.entries(t.boxes))
+        check(positions(all[id]).includes(+p) && v.length === 2 && nat(v[0]) && nat(v[1]) && v[1] >= v[0])
+    }
+    let a = u.session
+    if (a) {
+      check(
+        nat(a.id) &&
+          all[a.id] &&
+          modes.includes(a.mode) &&
+          [a.ply, a.errors, a.hints, a.miss, a.hint, a.depth].every(nat) &&
+          a.ply <= all[a.id].moves.length,
+      )
+      check(
+        Array.isArray(a.targets) &&
+          a.targets.length &&
+          a.targets.every((p) => positions(all[a.id]).includes(p)) &&
+          Array.isArray(a.marks) &&
+          a.marks.length <= a.targets.length,
+      )
+      check(a.done || a.ply < all[a.id].moves.length)
+    }
+  }
+  return d
+}
 function checkBackup(text) {
   try {
-    let d = migrate(JSON.parse(text))
-    const check = (x) => {
-        if (!x) throw Error()
-      },
-      nat = (x) => Number.isSafeInteger(x) && x >= 0
-    check(
-      d.version === 1 &&
-        Array.isArray(d.users) &&
-        nat(d.active) &&
-        d.users[d.active] &&
-        Array.isArray(d.custom) &&
-        [0, 1, 2].includes(d.theme) &&
-        [0, 250, 550, 1200].includes(d.speed),
-    )
-    for (let l of d.custom) {
-      check(
-        typeof l.name === 'string' &&
-          typeof l.variation === 'string' &&
-          ['w', 'b'].includes(l.side) &&
-          Array.isArray(l.moves) &&
-          l.moves.length <= 200 &&
-          !('seq' in l),
-      )
-      check(l.moves.every((m) => typeof m === 'string' && /^[a-zA-Z0-9=+#-]+$/.test(m)))
-      check(positions(l).length)
-    }
-    let all = lines.slice(0, built).concat(d.custom)
-    for (let u of d.users) {
-      validateStudio(u, check, all, nat)
-      validatePuzzleStats(u, check, nat)
-      check(
-        typeof u.name === 'string' &&
-          u.name.length &&
-          u.stats &&
-          Object.getPrototypeOf(u.stats) === Object.prototype,
-      )
-      for (let [id, t] of Object.entries(u.stats)) {
-        check(
-          nat(+id) &&
-            String(+id) === id &&
-            all[id] &&
-            [t.best, t.last, t.tries, t.streak, t.due, t.level].every(nat) &&
-            t.level <= 5 &&
-            Array.isArray(t.days),
-        )
-        for (let [p, v] of Object.entries(t.boxes))
-          check(
-            positions(all[id]).includes(+p) && v.length === 2 && nat(v[0]) && nat(v[1]) && v[1] >= v[0],
-          )
-      }
-      let a = u.session
-      if (a) {
-        check(
-          nat(a.id) &&
-            all[a.id] &&
-            modes.includes(a.mode) &&
-            [a.ply, a.errors, a.hints, a.miss, a.hint, a.depth].every(nat) &&
-            a.ply <= all[a.id].moves.length,
-        )
-        check(
-          Array.isArray(a.targets) &&
-            a.targets.length &&
-            a.targets.every((p) => positions(all[a.id]).includes(p)) &&
-            Array.isArray(a.marks) &&
-            a.marks.length <= a.targets.length,
-        )
-        check(a.done || a.ply < all[a.id].moves.length)
-      }
-    }
+    const d = validateData(JSON.parse(text))
+    delete d._family
     modal(
       'Replace local progress?',
       `<p>This backup contains ${d.users.length} profiles and ${d.custom.length} imported lines. Existing data will be replaced.</p><button id="confirm" class="btn primary">Restore backup</button><button class="btn" onclick="closeModal()">Cancel</button>`,
     )
     $('#confirm').onclick = () => {
       try {
+        if (FamilySync.connected()) return FamilySync.open()
         localStorage.setItem(key, JSON.stringify(d))
         location.reload()
       } catch (e) {
@@ -1104,7 +1101,11 @@ function credits() {
   r.onload = () => {
     if ($('#license')) $('#license').textContent = r.responseText
   }
-  if(!window.Device)$('#license').insertAdjacentHTML('beforebegin','<a class="link" download href="Stockfish-js-11-source.tar.gz">Stockfish source code</a>')
+  if (!window.Device)
+    $('#license').insertAdjacentHTML(
+      'beforebegin',
+      '<a class="link" download href="Stockfish-js-11-source.tar.gz">Stockfish source code</a>',
+    )
   r.open('GET', 'NOTICE.txt')
   r.send()
 }
@@ -1113,4 +1114,24 @@ function initApp() {
   populate()
   restore()
   render()
+}
+
+function applyLine(u, e) {
+  let t = u.stats[e.line] || { best: 0, tries: 0, streak: 0, days: [], boxes: {}, level: 0 }
+  t.tries++
+  t.last = e.score
+  t.best = Math.max(t.best, t.last)
+  t.streak = t.last === 100 ? t.streak + 1 : 0
+  if (!t.streak) t.days = []
+  if (t.streak > 3 && !t.days.includes(e.day) && t.days.length < 3) t.days.push(e.day)
+  t.level = t.last === 100 ? Math.min(5, t.level + 1) : 0
+  t.due = e.day + [0, 1, 3, 7, 14, 30][t.level]
+  e.marks.forEach((ok, k) => {
+    let pos = e.targets[k],
+      b = t.boxes[pos] || [0, 0]
+    b[0] += Number(ok)
+    b[1]++
+    t.boxes[pos] = b
+  })
+  u.stats[e.line] = t
 }

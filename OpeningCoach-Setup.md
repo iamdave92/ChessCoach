@@ -1,10 +1,12 @@
-# Opening Coach 4.0 • Family setup
+# Opening Coach 5.1 • Family setup
+
+[Opening Deep Dive](Deep-Dive.md) adds seven offline lessons across three openings. Start from Openings or Studio. No Firebase setup is required.
 
 ## Give everyone a link
 
-The simplest option is Cloudflare Pages. Only the person publishing needs a hosting account. The web app will be public. Player names, scores and backups stay on each device. Never upload a backup or signing key to the website.
+The simplest option is Cloudflare Pages. Only the person publishing needs a hosting account. The web app will be public. By default, profiles and backups stay on each device. Optional Family Sync sends shared progress to a privately configured Firebase project. Never upload a backup or signing key to the website.
 
-1. Download **OpeningCoach-4.0-PWA.zip**. Keep it zipped.
+1. Download **OpeningCoach-5.1-PWA.zip**. Keep it zipped.
 2. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, choose **Create application** and select the Pages option for dragging and dropping files. Choose a project name.
 3. Upload the PWA ZIP and deploy. Share the production HTTPS address ending in `.pages.dev`. Keep using this address for future updates. A different hostname gets separate progress.
 4. To upgrade, create a production deployment in the same project with the next web ZIP. Keep the site files unchanged. HTML, JS or CSS optimization services can interfere with offline validation.
@@ -19,9 +21,9 @@ Use a dedicated public repository on GitHub Free. Put the **contents** of the ex
 
 - **iPhone and iPad** — Open the production address in Safari. Tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add. Open the new icon online. Keep it open until **Offline ready** appears. [Apple instructions](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iph42ab2f3a7/ios).
 - **Desktop** — Open the same URL. Use your browser’s install option if available or bookmark it.
-- **Galaxy Tab A7** — Export a backup, open OpeningCoach-4.0.apk and choose Update. Keep the existing installation in place. If Android refuses the update, keep the old app and backup while checking its version and signature.
+- **Galaxy Tab A7** — Export a backup, open OpeningCoach-5.1.apk and choose Update. Keep the existing installation in place. If Android refuses the update, keep the old app and backup while checking its version and signature.
 
-On the installed web app, enable airplane mode, close and reopen, play an opening, start a puzzle and try Stockfish in Studio. Reconnect afterward. The app checks 125 resources, about 15 MB uncompressed, including the full built-in puzzle collection. Storage can be cleared by the browser or operating system. If setup stalls, reconnect, tap the status and check offline files. Use **Update ready** after finishing a lesson. Close other app windows before applying updates. Avoid private browsing.
+On the installed web app, enable airplane mode, close and reopen, play an opening, start a puzzle and try Stockfish in Studio. Reconnect afterward. The app checks 129 resources, about 15 MB uncompressed, including the full built-in puzzle collection. Storage can be cleared by the browser or operating system. If setup stalls, reconnect, tap the status and check offline files. Use **Update ready** after finishing a lesson. Close other app windows before applying updates. Avoid private browsing.
 
 ## Move your family's progress
 
@@ -37,13 +39,6 @@ Build with Python 3.10+ from the source root using `python3 tools/build_web.py`.
 
 With Python Playwright, Chromium and WebKit installed, run `python3 tests/offline.py webkit` and `python3 tests/offline.py chromium`. Optional WEBKIT and CHROME environment variables select executables. Tests serve the ZIP below a project path, shut down the server, reload, play, check responsive layouts and restore a JSON export. WebKit on Linux approximates Safari. Confirm actual installation, sharing, cold starts and rotation on Apple hardware before wider distribution.
 
-## Optional account-free sync • design only
+## Private sync
 
-For now designate one primary device and use backups for transfers. Static hosting alone has no shared writable store. A shared cloud-drive file is convenient for moving a snapshot but concurrent edits can overwrite a family member’s results.
-
-For simultaneous play, add a small Cloudflare Worker with one SQLite-backed Durable Object per family. The [free tier](https://developers.cloudflare.com/durable-objects/platform/pricing/) has quotas. Check usage before broader rollout. Keep offline practice fully available.
-
-- Pair once using a short-lived single-use QR invitation approved on an existing device. Give each device its own revocable access token. Keep a separate family encryption key on paired devices, with a recovery copy held by the family. Never embed credentials in public code. Anyone with access to a paired device can switch players.
-- Assign stable IDs to players, repertoires, lines and attempts. Append encrypted events to a local IndexedDB queue. Sync on foreground, reconnect and manual refresh. Have the server assign sequence numbers and ignore duplicate event IDs. Reconcile missing events before rebuilding standings. Use distinct puzzle IDs for first attempts, replay ratings in agreed order and take the maximum qualifying opening score. Keep unfinished boards local.
-- Import one initial backup once. Require an explicit choice for conflicting renames, deletes and later backup restores. Retain export and device revocation. Test two offline devices, repeated uploads, interrupted transfers, key loss and a lost device before enabling sync.
-- The current APK has no network permission. A sync-enabled Android release would need network access, a narrowly allowed endpoint and secure device credential storage. Keep local-only mode as the default. No backend is deployed and no progress is uploaded in 4.0.
+See [Family Sync](Family-Sync.md) for pairing, backup and recovery.

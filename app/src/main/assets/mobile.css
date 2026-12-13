@@ -91,3 +91,21 @@ nav svg{display:none}
 }
 #logo svg.piece{position:static;height:auto}
 .modal input:not([type=checkbox]),.modal textarea{font-family:Arial,sans-serif;line-height:1.35;min-height:48px}
+.syncButton{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px}.syncLabel{color:var(--green)}#syncStatus{color:var(--gold);overflow-wrap:anywhere}#syncText,#invite{width:100%;overflow-wrap:anywhere;word-break:break-all;user-select:text;-webkit-user-select:text}
+.deepEntry{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;width:100%;border:1px solid #3d5744;border-radius:14px;text-align:left;padding:13px 18px;color:var(--green);background:linear-gradient(110deg,#253c2b,#172319)}
+.deepEntry small{display:block;margin-top:3px;color:#c1d4c5}
+.dives h1{margin:8px 0}
+.dives .opening>p{flex:1}
+.dives .opening h2{font-size:20px}
+.dives .opening>.row:last-child{width:100%}
+.dives .drillbox{background:linear-gradient(125deg,#223a2b,#19241d)}
+.dives .drillbox .actions{max-width:490px}
+.dives button.card{text-align:left}
+.deepgame .side>p{background:#1b251e;padding:12px;border-left:3px solid #628563;border-radius:4px 12px 12px 4px;color:#d3e3d5;font-size:15px;line-height:1.45}
+.deepgame .side>p.gold{border-color:var(--gold);color:var(--gold)}
+.deepgame .mode button{min-height:42px}
+.deepgame summary{color:var(--muted);font-size:14px;cursor:pointer;min-height:32px}
+.deepgame .link{min-height:38px}
+.deepgame .side{gap:9px}
+.deepgame details p{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.deepgame .side>p{padding:8px 10px;font-size:14px;line-height:1.36}.deepgame .side{gap:6px}.deepgame h2{font-size:19px}.dives .grid{gap:10px}.dives .card{padding:14px;gap:8px}.dives .btn{padding:11px 6px;font-size:14px}.dives .opening h2{font-size:18px}.deepgame .side .link{min-height:32px}}

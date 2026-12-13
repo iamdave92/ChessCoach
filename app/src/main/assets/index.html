@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="worker-src blob:; default-src 'none'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+      content="worker-src blob:; default-src 'none'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>Opening Coach</title>
     <link rel="stylesheet" href="style.css" />
@@ -29,9 +29,13 @@
     <script src="platform.js"></script><script src="app.js"></script>
     <script src="studio.js"></script>
     <script src="puzzles.js"></script>
+    <script src="sync.js"></script>
     <script src="family.js"></script>
+    <script src="deep-lines.js"></script>
+    <script src="deep.js"></script>
     <script>
       initApp()
+      FamilySync.start()
     </script>
   </body>
 </html>

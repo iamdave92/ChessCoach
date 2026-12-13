@@ -1,6 +1,8 @@
-# Opening Coach 4.0
+# Opening Coach 5.1
 
-See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and the sync proposal. For Android 12, export a backup and install OpeningCoach-4.0.apk as an update. The package and signing certificate match 3.0. The Kotlin WebView shell retains its offline-only permissions.
+[Opening Deep Dive](Deep-Dive.md) adds seven offline lessons across three openings. Start from Openings or Studio. No Firebase setup is required.
+
+See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and [private Family Sync](Family-Sync.md). For Android 12, export a backup and install OpeningCoach-5.1.apk as an update. The package and signing certificate match 4.0 and 5.0. The Kotlin WebView permits HTTPS requests to three Firebase hosts for optional sync. Local play requires no Firebase project.
 
 ## Puzzles
 
@@ -38,7 +40,7 @@ Head-to-head compares personal bests on a single full line, including shared imp
 
 ## Development
 
-Open this directory in Android Studio with JDK 17 and Android SDK 34. Gradle 8.7, AGP 8.5.2 and Kotlin 1.9.24 are pinned. On Windows run gradlew.bat assembleDebug. Debug output is in app/build/outputs/apk/debug. The supplied APK reuses the unchanged compiled Kotlin activity from 1.0 and was packaged using Android SDK 34 aapt2, zipalign and apksigner with the original signing certificate. Private signing materials are excluded. Self-built packages need your own key. The Gradle build and a physical tablet upgrade were not tested here.
+Open this directory in Android Studio with JDK 17 and Android SDK 34. Gradle 8.7, AGP 8.5.2 and Kotlin 1.9.24 are pinned. On Windows run gradlew.bat assembleDebug. Debug output is in app/build/outputs/apk/debug. The supplied APK uses a recompiled Kotlin activity and was packaged using Android SDK 34 aapt2, zipalign and apksigner with the original signing certificate. Private signing materials are excluded. Self-built packages need your own key. The Gradle build and a physical tablet upgrade were not tested here.
 
 The assets directory is app/src/main/assets. The first 40 entries in lines.js and 227 entries in extra.js are indexed by position. Do not reorder them without a migration. The additional opening data was adapted from https://github.com/lichess-org/chess-openings (CC0). tactics.js contains the curated tactical paths. app.js handles standard training and studio.js implements the additional modes. Custom imports support one main line from the initial position, up to 200 half-moves.
 

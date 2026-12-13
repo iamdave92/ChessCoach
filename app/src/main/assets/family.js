@@ -4,15 +4,9 @@ let category = 0,
   challenge = 0
 const boards = [
   ['Perfect lines', 'Each built-in variation counts once, after a full 100% Practice or Test run.'],
-  [
-    'Accuracy',
-    'First-try moves across all recorded full attempts on built-in lines. Hints count as misses.',
-  ],
+  ['Accuracy', 'First-try moves across all recorded full attempts on built-in lines. Hints count as misses.'],
   ['Studio XP', 'Total XP earned in Studio activities, including daily challenges.'],
-  [
-    'Daily streak',
-    'Consecutive daily challenges completed. Finish today’s set to keep yesterday’s streak.',
-  ],
+  ['Daily streak', 'Consecutive daily challenges completed. Finish today’s set to keep yesterday’s streak.'],
   ['Head-to-head', 'Compare personal bests on one full variation. Everyone plays the same side.'],
   ...puzzleRanks,
 ]
@@ -88,9 +82,10 @@ function familyBoard() {
   const leaders = rows.filter((r) => r.rank === 1).length
   return `<section class="family">
     <div class="row between wrap">
-      <div><div class="eyebrow">${rows.length} ${rows.length === 1 ? 'player' : 'players'} · This tablet</div><h1>Family leaderboard</h1></div>
+      <div><div class="eyebrow">${rows.length} ${rows.length === 1 ? 'player' : 'players'} · ${FamilySync.connected() ? 'Family Sync' : 'This device'}</div><h1>Family leaderboard</h1></div>
       <button class="btn" onclick="profileForm(false)">+ Add player</button>
     </div>
+    ${FamilySync.connected() ? FamilySync.button() : ''}
     <div class="filters">${boards.map(([n], k) => `<button aria-pressed="${k === category}" class="${k === category ? 'on' : ''}" onclick="pickBoard(${k})">${n}</button>`).join('')}</div>
     <p>${boards[category][1]}</p>
     ${

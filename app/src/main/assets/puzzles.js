@@ -29,20 +29,20 @@ let catalog,
 const chunks = new Map(),
   recently = [],
   idIndex = new Map()
-const pstats = () =>
-  (user().puzzles ??= {
-    rating: 1000,
-    solved: 0,
-    attempts: 0,
-    streak: 0,
-    best: 0,
-    hardest: 0,
-    rated: 0,
-    review: {},
-    rush: {},
-    seen: {},
-    packSeen: {},
-  })
+const pstats = () => (user().puzzles ??= blankPuzzles())
+const blankPuzzles = () => ({
+  rating: 1000,
+  solved: 0,
+  attempts: 0,
+  streak: 0,
+  best: 0,
+  hardest: 0,
+  rated: 0,
+  review: {},
+  rush: {},
+  seen: {},
+  packSeen: {},
+})
 function puzzleRankValues(u) {
   const p = u.puzzles
   if (!p) return []
@@ -68,14 +68,14 @@ function validatePuzzleStats(u, check, nat) {
   for (let [k, v] of Object.entries(p.review)) check(/^[a-zA-Z0-9]{5}$/.test(k) && nat(v))
   check(Object.values(p.rush).every(nat))
 }
-function seenPuzzle(p, i) {
-  if (i >= 100000) return !!p.packSeen[catalog[i][0]]
+function seenPuzzle(p, i, id) {
+  if (i >= 100000) return !!p.packSeen[id || catalog[i][0]]
   let v = p.seen[Math.floor(i / 1000)]
   return !!v && (atob(v).charCodeAt(Math.floor((i % 1000) / 8)) & (1 << i % 8)) !== 0
 }
-function markPlayed(p, i) {
+function markPlayed(p, i, id) {
   if (i >= 100000) {
-    p.packSeen[catalog[i][0]] = 1
+    p.packSeen[id || catalog[i][0]] = 1
     return
   }
   let k = Math.floor(i / 1000),
@@ -431,14 +431,35 @@ function finishRush(run) {
 }
 function puzzleRecord(win) {
   const a = lab,
-    p = pstats(),
     [id, r] = a.row,
     run = a.run
   if (a.outcome !== null) return
   a.outcome = win
-  a.delta = 0
-  if (!a.repeat && !run.review) {
-    markPlayed(p, a.i)
+  if (run.rush !== undefined) {
+    if (win) run.points++
+    else run.errors++
+  }
+  const e = {
+    kind: 'puzzle',
+    i: a.i,
+    id,
+    r,
+    win,
+    first: !a.repeat && !run.review,
+    rated: !!run.rated,
+    rush: run.rush,
+    points: run.points,
+    date: day(),
+  }
+  a.delta = applyPuzzle(user(), e)
+  FamilySync.record(e)
+  save()
+}
+function applyPuzzle(u, { i, id, r, win, first, rated, rush, points, date }) {
+  const p = (u.puzzles ??= blankPuzzles())
+  let change = 0
+  if (first && !seenPuzzle(p, i, id)) {
+    markPlayed(p, i, id)
     p.attempts++
     if (win) {
       p.solved++
@@ -446,22 +467,18 @@ function puzzleRecord(win) {
       p.best = Math.max(p.best, p.streak)
       p.hardest = Math.max(p.hardest, r)
     } else p.streak = 0
-    if (run.rated) {
+    if (rated) {
       let expected = 1 / (1 + 10 ** ((r - p.rating) / 400))
       let delta = (win ? 1 : -1) * Math.max(1, Math.round(32 * (win ? 1 - expected : expected)))
-      a.delta = Math.max(100, p.rating + delta) - p.rating
-      p.rating += a.delta
+      change = Math.max(100, p.rating + delta) - p.rating
+      p.rating += change
       p.rated++
     }
   }
-  if (!win) p.review[id] = day() + 1
+  if (!win) p.review[id] = date + 1
   else delete p.review[id]
-  if (run.rush !== undefined) {
-    if (win) run.points++
-    else run.errors++
-    p.rush[run.rush] = Math.max(run.points, p.rush[run.rush] || 0)
-  }
-  save()
+  if (rush !== undefined) p.rush[rush] = Math.max(points, p.rush[rush] || 0)
+  return change
 }
 function puzzleEnd(win, msg) {
   const a = lab,
@@ -505,8 +522,7 @@ function puzzleMove(m) {
   if (m.endsWith('#') && m !== a.san[a.pos]) a.san = a.san.slice(0, a.pos).concat(m)
   recordMove(m)
   a.pos++
-  if (a.pos === a.san.length)
-    return puzzleEnd(true, a.outcome === false ? 'Completed with help.' : 'Solved!')
+  if (a.pos === a.san.length) return puzzleEnd(true, a.outcome === false ? 'Completed with help.' : 'Solved!')
   a.busy = true
   paint()
   delay = setTimeout(
