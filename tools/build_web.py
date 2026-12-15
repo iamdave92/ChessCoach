@@ -30,6 +30,6 @@ version=sha(worker.encode())[:16]
 (dist/'sw.js').write_text(worker.replace('__VERSION__',version))
 shutil.copy2(root/'Stockfish-js-11-source.tar.gz',dist)
 (dist/'.nojekyll').touch()
-with zipfile.ZipFile(dist.parent/'OpeningCoach-5.2-PWA.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+with zipfile.ZipFile(dist.parent/'OpeningCoach-5.3-PWA.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for f in sorted(dist.iterdir()):z.write(f,f.name)
 print(version,len(files),'offline assets')

@@ -71,7 +71,7 @@ function reward(points, kind) {
   save()
 }
 function studioHTML() {
-  if (lab?.type === 'italian') return Italian.screen()
+  if (lab?.type === 'course') return lab.course.screen()
   if (lab?.type.startsWith('deep')) return deep.screen()
   if (lab?.type === 'puzzle') return puzzleScreen()
   if (!lab) {
@@ -79,7 +79,7 @@ function studioHTML() {
       completed = d?.date === day() ? d.k : 0
     let tools = [
       ['Daily challenge', completed + ' / 17 · Review, learn and recognize positions.', 'dailyStart()'],
-      ['Italian Game', 'Play through the opening and learn how to answer each reply.', 'Italian.resume()'],
+      ...courses.map(c => [c.title, 'Play as ' + color(c.side) + ' · ' + c.lines.length + ' guided games', c.name + '.resume()']),
       ['Opening Deep Dive', 'Recognize mistakes, compare moves and practice the response.', 'deep.menu()'],
       ['Opening explorer', 'Choose lines, play either side and follow randomized replies.', 'selectLines()'],
       ['Trap library', 'Play the combination or prevent it. Twelve guided positions.', 'trapMenu()'],
@@ -95,7 +95,7 @@ function studioHTML() {
     return (
       header('Training studio', 'Choose a drill or play a game.') +
       awards() +
-      `<div class="grid tools">${tools.map(([n, p, fn], i) => `<button class="card" onclick="${fn}"><span class="eyebrow">0${i + 1} · ${i === 0 ? 'Today' : i === 6 ? 'Offline game' : 'Practice'}</span><h2>${n}</h2><p>${p}</p></button>`).join('')}</div>`
+      `<div class="grid tools">${tools.map(([n, p, fn], i) => `<button class="card" onclick="${fn}"><span class="eyebrow">${String(i+1).padStart(2,'0')} · ${i === 0 ? 'Today' : n === 'Play Stockfish' ? 'Offline game' : 'Practice'}</span><h2>${n}</h2><p>${p}</p></button>`).join('')}</div>`
     )
   }
   let a = lab,
@@ -162,7 +162,7 @@ function labTap(q) {
   labMove(options[0].san)
 }
 function rejectLab(msg, q) {
-  if (lab.type === 'italian') return Italian.wrong(msg, q)
+  if (lab.type === 'course') return lab.course.wrong(msg, q)
   if (lab.type === 'puzzle') return puzzleWrong(q, 'Illegal move')
   lab.msg = msg
   flash = q
@@ -193,7 +193,7 @@ function recordMove(m) {
   sound(470)
 }
 function labMove(m) {
-  if (lab.type === 'italian') return Italian.move(m)
+  if (lab.type === 'course') return lab.course.move(m)
   if (lab.type === 'deep') return deep.move(m)
   if (lab.type === 'puzzle') return puzzleMove(m)
   let a = lab

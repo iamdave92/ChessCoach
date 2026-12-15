@@ -33,6 +33,8 @@ const deep = (() => {
     }
   }
   function shortcut(i) {
+    const course = courses.find(c => c.title === lines[i].name)
+    if (course && course !== Italian) return course.entry()
     const group = deepGroups.findIndex((g) => g.name === lines[i].name)
     if (i >= built || group < 0) return ''
     if (group === 0) return Italian.entry() + action('Quick drills', 'menu(0)')

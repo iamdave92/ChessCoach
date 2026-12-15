@@ -1,19 +1,17 @@
 'use strict'
-const Italian = (() => {
-  const lines = italianLines
-  const chapters = [
-    'Open the center',
-    'Build up slowly',
-    'Early pawn moves and traps',
-    'Unusual defenses',
-    'Two Knights Defense',
-    'Inside the Fried Liver',
-  ]
-  const stat = (r) => user().dives?.['italian-' + r.id] || {}
-  const action = (label, code, primary = false) => btn(label, 'Italian.' + code, primary)
-  const link = (label, code) => '<button class="link" onclick="Italian.' + code + '">' + label + '</button>'
+// All move indexes point to the trainee's turn. Black games include White's first move.
+function openingCourse(name,title,side,chapters,lines,replies) {
+  const id=name.toLowerCase()
+  const resumeKey=id+'Resume'
+  const offset=Number(side==='b')
+  const ply=k=>2*k+offset
+  const us=color(side), them=color(other(side))
+  const call=name+'.'
+  const stat = (r) => user().dives?.[id + '-' + r.id] || {}
+  const action = (label, code, primary = false) => btn(label, call + code, primary)
+  const link = (label, code) => '<button class="link" onclick="' + call + '' + code + '">' + label + '</button>'
   function bookmark() {
-    const b = user().italianResume
+    const b = user()[resumeKey]
     const i = lines.findIndex((r) => r.id === b?.id)
     if (
       i < 0 ||
@@ -34,14 +32,14 @@ const Italian = (() => {
     const b = bookmark(),
       n = lines.filter((r) => stat(r).learned).length
     return (
-      '<button class="itEntry" onclick="Italian.resume()"><span><b>Italian Game · ' +
+      '<button class="itEntry" data-course="' + id + '"  onclick="' + call + 'resume()"><span><b>' + title + ' · ' +
       (b || n ? 'Continue' : 'Start here') +
       '</b><small>' +
       (b
         ? 'Lesson ' + (b.i + 1) + ' · ' + (b.practice ? 'Practice' : lines[b.i].title)
         : n
           ? n + ' of ' + lines.length + ' lessons studied'
-          : 'Play White from move one. Learn why Black’s reply matters.') +
+          : 'Play as '+us+' · '+lines.length+' guided games') +
       '</small></span>' +
       icon('arrow') +
       '</button>'
@@ -49,7 +47,7 @@ const Italian = (() => {
   }
   function remember() {
     const { r, marks, practice, miss } = lab
-    user().italianResume = { id: r.id, marks: marks.slice(), practice, miss }
+    user()[resumeKey] = { id: r.id, marks: marks.slice(), practice, miss }
     save()
   }
   function resume() {
@@ -60,7 +58,8 @@ const Italian = (() => {
   }
   function start(i, practice = false, k = 0, contrast = '', saved = null) {
     const r = lines[i]
-    openLab('italian', 'Italian Game', r.moves.slice(0, k * 2), 'w', {
+    openLab('course', title, r.moves.slice(0, ply(k)), side, {
+      course: api,
       r,
       i,
       k,
@@ -73,7 +72,7 @@ const Italian = (() => {
   }
   function menu() {
     const i = bookmark()?.i ?? nextIndex()
-    openLab('italian', 'Italian Game', [], 'w', { busy: true, chapter: lines[i].ch })
+    openLab('course', title, [], side, { course: api, busy: true, chapter: lines[i].ch })
   }
   function surprise(review = false) {
     let pool = lines.filter((r) => (review ? stat(r).last < 100 : stat(r).learned))
@@ -88,9 +87,9 @@ const Italian = (() => {
       bookmark() || learned < lines.length
         ? action(bookmark() ? 'Resume lesson' : 'Play next lesson', 'resume()', true)
         : ''
-    return `<section class="itMenu stack"><div class="row between"><span class="eyebrow">${esc(user().name)} · White</span>${btn('Studio', 'studio()')}</div>
- <h1>Italian Game</h1><p>${learned} of ${lines.length} studied · ${lines.filter((r) => stat(r).best === 100).length} perfect</p>
- <p>Follow the arrows. Black replies automatically. Each new branch takes you back to the move that changed the plan.</p>
+    return `<section class="itMenu stack"><div class="row between"><span class="eyebrow">${esc(user().name)} · ${us}</span>${btn('Studio', 'studio()')}</div>
+ <h1>${title}</h1><p>${learned} of ${lines.length} studied · ${lines.filter((r) => stat(r).best === 100).length} perfect</p>
+ <p>Follow the arrows. ${them} replies automatically. Each new branch takes you back to the move that changed the plan.</p>
  ${resumeButton}${action(learned ? 'Surprise game · studied lines' : 'Surprise game · all lines', 'surprise()')}${review ? action('Review a missed line · ' + review, 'surprise(true)') : ''}
  ${chapters
    .map((name, c) => {
@@ -100,12 +99,12 @@ const Italian = (() => {
    .map((r) => {
      const i = lines.indexOf(r),
        v = stat(r)
-     return `<article><b>${i + 1}. ${r.title}</b><p>${r.focus}…${r.moves[r.focus * 2 - 1]} · ${r.tips.length} moves · ${v.tries ? 'Best ' + v.best + '%' : v.learned ? 'Studied' : 'New'}</p><div class="actions">${action('Walk through', 'start(' + i + ')', !v.learned)}${action('Practice', 'start(' + i + ',true)')}</div></article>`
+     return `<article><b>${i + 1}. ${r.title}</b><p>${offset ? (r.focus+1)+'. ' : r.focus+'…'}${r.moves[ply(r.focus)-1]} · ${r.tips.length} moves · ${v.tries ? 'Best ' + v.best + '%' : v.learned ? 'Studied' : 'New'}</p><div class="actions">${action('Walk through', 'start(' + i + ')', !v.learned)}${action('Practice', 'start(' + i + ',true)')}</div></article>`
    })
    .join('')}</details>`
    })
    .join('')}
- <small>Practice scores the first attempt on every White move. Hints cost that move. Other good moves may exist. Reply counts come from Lichess rated games, Jan–Apr 2013. Example continuations use Stockfish 15.1 at depth 13.</small></section>`
+ <small>Practice scores the first attempt on every ${us} move. Hints cost that move. Other good moves may exist. Reply counts come from Lichess rated games, Jan–Apr 2013. Example continuations use Stockfish 15.1 at depth 13.</small></section>`
   }
   function next() {
     const { i, r } = lab
@@ -113,11 +112,11 @@ const Italian = (() => {
     const p = lines[i + 1].moves
     let j = 0
     while (j < p.length && r.moves[j] === p[j]) j++
-    const sameWhite = j % 2 === 1
-    const k = Math.ceil(j / 2)
-    const contrast = sameWhite
-      ? 'This time Black plays ' + p[j] + ' instead of ' + r.moves[j] + '.'
-      : 'Same position, different plan for White.'
+    const opponentChanged = j % 2 !== offset
+    const k = Math.floor((j + 1 - offset) / 2)
+    const contrast = opponentChanged
+      ? 'This time ' + them + ' plays ' + p[j] + ' instead of ' + r.moves[j] + '.'
+      : 'Same position, different plan for ' + us + '.'
     start(i + 1, false, k, contrast)
   }
   function back() {
@@ -127,7 +126,7 @@ const Italian = (() => {
   function guideMove() {
     const a = lab
     if (!a.r || a.done || a.busy || (a.practice && !a.hint)) return null
-    return a.g.moves({ verbose: true }).find((m) => m.san === a.r.moves[2 * a.k])
+    return a.g.moves({ verbose: true }).find((m) => m.san === a.r.moves[ply(a.k)])
   }
   function hint() {
     lab.example = null
@@ -152,14 +151,14 @@ const Italian = (() => {
       { r, k, practice } = a
     if (!r || a.busy || a.done) return
     const p = r.moves,
-      j = k * 2
+      j = ply(k)
     if (san !== p[j]) {
-      const lookup = (m) => italianReplies[p.slice(0, j).concat(m).join(' ')]
+      const lookup = (m) => replies[p.slice(0, j).concat(m).join(' ')]
       const alt = lookup(san),
         target = lookup(p[j])
       let msg = san + ' is legal. '
       if (alt && target) {
-        msg += alt[0] >= target[0] - 35 ? 'Another option. ' : 'Black can respond. '
+        msg += alt[0] >= target[0] - 35 ? 'Another option. ' : them + ' can respond. '
         msg += 'Example line · ' + alt[1].join(' ') + '. '
       }
       return wrong(
@@ -182,8 +181,8 @@ const Italian = (() => {
       if (a.k === r.tips.length) {
         a.done = true
         a.score = Math.round((100 * a.marks.filter(Boolean).length) / a.k)
-        delete user().italianResume
-        deep.log({ id: 'italian-' + r.id }, !practice, practice ? a.score : 0)
+        delete user()[resumeKey]
+        deep.log({ id: id + '-' + r.id }, !practice, practice ? a.score : 0)
       } else remember()
       paint()
     }
@@ -193,7 +192,7 @@ const Italian = (() => {
     } else reply()
   }
   function demonstrate() {
-    move(lab.r.moves[2 * lab.k])
+    move(lab.r.moves[ply(lab.k)])
   }
   function finish() {
     const { r, i, practice, score, g, marks } = lab
@@ -202,15 +201,15 @@ const Italian = (() => {
  <b>${r.title}</b><p>${r.plan}</p>
  ${practice ? action(score === 100 ? 'Another surprise game' : 'Retry this game', score === 100 ? 'surprise()' : 'start(' + i + ',true)', true) : action(nextLine ? 'Next · ' + nextLine.title : 'See course results', 'next()', true)}
  ${practice ? action('Walk through this game', 'start(' + i + ')') : action('Practice this game', 'start(' + i + ',true)')}
- ${g.isGameOver() ? '' : btn('Play on against Stockfish', "playEngine(lab.g.history(), 'w', 1)")}`
+ ${g.isGameOver() ? '' : btn('Play on against Stockfish', "playEngine(lab.g.history(), lab.side, 1)")}`
   }
   function turn() {
     const { r, k, practice, contrast, msg, miss, busy } = lab
-    if (busy) return '<p>Black is replying…</p>'
+    if (busy) return '<p>'+them+' is replying…</p>'
     const m = guideMove(),
       focus = k === r.focus
     const choice =
-      k === 3 && r.moves[5] === 'Bc5'
+      name === 'Italian' && k === 3 && r.moves[5] === 'Bc5'
         ? r.moves[6] === 'd3'
           ? 'Use the slow Italian plan.'
           : 'Prepare the open center with a supporting pawn.'
@@ -233,7 +232,7 @@ const Italian = (() => {
  ${practice && miss && !m && !msg ? '<small>Retry · this move has already been attempted.</small>' : ''}
  <div class="actions">${practice && !m ? action('Show hint', 'hint()') : (!practice && k ? action('Back', 'back()') : '') + action('Play ' + m.san, 'demonstrate()', true)}</div>
  ${practice && !m ? '<small>Hints cost one move.</small>' : ''}
- ${focus && r.sample[1] >= 20 && !practice ? '<small>Black played this in ' + r.sample[0] + ' of ' + r.sample[1] + ' matching games · Lichess, early 2013</small>' : ''}`
+ ${focus && r.sample[1] >= 20 && !practice ? '<small>' + them + ' played this in ' + r.sample[0] + ' of ' + r.sample[1] + ' matching games · Lichess, early 2013</small>' : ''}`
   }
   // Replay on a separate board so reviewing a candidate never changes a score or bookmark.
   function preview(n) {
@@ -282,15 +281,16 @@ const Italian = (() => {
       : 'Starting position'
     const log = history.map((san, j) => (j % 2 ? '' : j / 2 + 1 + '. ') + san).join(' ')
     return `<div class="train lab deepgame italian"><div class="boardwrap">
- <div class="player"><i class="dot b"></i>Black <small>${prev}</small></div>
- <div class="board">${grid(a.preview?.board || g, 'w')}</div><div class="player"><i class="dot w"></i>You · White<small>${a.preview ? 'Example' : done ? 'Complete' : a.busy ? 'Black to play' : 'Move ' + (k + 1) + (practice ? '' : ' / ' + r.tips.length)}</small></div></div>
- <section class="side"><div class="row between"><span class="eyebrow">Italian · ${practice ? 'Practice' : i + 1 + ' / ' + lines.length}</span>${link('All lessons', 'menu()')}</div>
+ <div class="player"><i class="dot ${other(side)}"></i>${them} <small>${prev}</small></div>
+ <div class="board">${grid(a.preview?.board || g, side)}</div><div class="player"><i class="dot ${side}"></i>You · ${us}<small>${a.preview ? 'Example' : done ? 'Complete' : a.busy ? them+' to play' : 'Move ' + (k + 1) + (practice ? '' : ' / ' + r.tips.length)}</small></div></div>
+ <section class="side"><div class="row between"><span class="eyebrow">${name} · ${practice ? 'Practice' : i + 1 + ' / ' + lines.length}</span>${link('All lessons', 'menu()')}</div>
  ${!practice && !done ? '<b>' + r.title + '</b>' : ''}
  ${a.preview ? reviewUI(a) : done ? finish() : turn()}
  ${!a.busy ? '<div class="row between">' + (!practice && k ? link('From move one', 'start(' + i + ')') : '') + (!practice && !done ? link('Practice without arrows', 'start(' + i + ',true)') : '') + '</div>' : ''}
  <details><summary>Moves so far</summary><p>${log || 'Starting position'}</p></details></section></div>`
   }
-  return {
+  const api = {
+    name, title, side, lines,
     preview,
     entry,
     resume,
@@ -306,4 +306,25 @@ const Italian = (() => {
     hint,
     demonstrate,
   }
-})()
+  return api
+}
+const Italian = openingCourse('Italian','Italian Game','w',[
+    'Open the center',
+    'Build up slowly',
+    'Early pawn moves and traps',
+    'Unusual defenses',
+    'Two Knights Defense',
+    'Inside the Fried Liver',
+  ],italianLines,italianReplies)
+const Ponziani = openingCourse('Ponziani','Ponziani Opening','w',[
+  'Chase the f6 knight','When Black takes e4','Attack the bishop on c5',
+  'Meet the central break','Punish lost time','Handle unusual defenses'
+],ponzianiLines,courseReplies)
+const French = openingCourse('French','French Defense','b',[
+  'Advance · pressure on d4','Advance · when White skips c3','Exchange · break the symmetry',
+  'Winawer · the pin on c3','Tarrasch · the knight on d2','When White skips 2.d4'
+],frenchLines,courseReplies)
+const courses=[Italian,Ponziani,French]
+function courseCards(){
+  return '<div class="courseCards">'+courses.map(c=>c.entry()).join('')+'</div>'
+}

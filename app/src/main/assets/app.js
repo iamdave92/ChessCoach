@@ -243,8 +243,8 @@ function square(i, side) {
 }
 function grid(g, side, mini = false) {
   let html = '',
-    teaching = !mini && page === 'Studio' && ['deep', 'italian'].includes(lab?.type),
-    m = teaching ? (lab.type === 'italian' ? Italian.guideMove() : deep.guideMove()) : mini || page === 'Studio' || s.done || waiting() ? null : expected(),
+    teaching = !mini && page === 'Studio' && ['deep', 'course'].includes(lab?.type),
+    m = teaching ? (lab.type === 'course' ? lab.course.guideMove() : deep.guideMove()) : mini || page === 'Studio' || s.done || waiting() ? null : expected(),
     last = page === 'Studio' ? lab?.last : mini || !s.ply ? null : compile(line())[s.ply - 1]
   for (let i = 0; i < 64; i++) {
     let q = square(i, side),
@@ -780,7 +780,7 @@ function openings() {
         (filter === 'Untrained' && family(i).some((j) => !stat(j))),
     )
   return `<div class="row between wrap"><div><h1>Opening library</h1><p>Choose a line to learn or practice.</p></div><button class="btn" onclick="importer()">+ Import PGN</button></div>
-  ${Italian.entry()}
+  ${courseCards()}
  <button class="deepEntry" onclick="deep.menu()"><span><b>Opening Deep Dive</b><small>Compare mistakes and practice the response</small></span>${icon('arrow')}</button>
  <div class="filters">${['All', 'White', 'Black', 'Untrained', 'Imported'].map((f) => `<button class="${filter === f ? 'on' : ''}" onclick="filter='${f}';render()">${f}</button>`).join('')}</div>
  <div class="grid">${ids.map((i) => tile(i, true)).join('') || '<p>No openings in this view.</p>'}</div>`
@@ -805,7 +805,7 @@ function home() {
   return `<div class="eyebrow">Your training</div><h1 style="margin-top:6px">${s ? 'Welcome back' : 'Welcome'}, ${esc(user().name)}.</h1>
  <div class="row between wrap"><button class="link" onclick="studio()">Training studio · Daily challenge, traps & more ${icon('arrow')}</button>${familyLink()}</div>
  <div class="hero"><div class="stack"><div class="eyebrow">${s ? (s.done ? 'Last session' : 'Continue training') : 'First lesson'}</div><div><h1>${esc(l.name)}</h1><p>${s?.shuffle && !s.done ? 'Mystery variation' : esc(l.variation)} · ${color(l.side)}</p></div><button class="btn primary" onclick="resume()">${s ? (s.done ? 'Train again' : 'Continue') : 'Start learning'} ${icon('arrow')}</button></div>${mini(s?.shuffle ? family(i)[0] : i)}</div>
-  ${Italian.entry()}
+  ${courseCards()}
  <div class="row between wrap"><h2>${due().length ? due().length + ' due for review' : 'Practice next'}</h2><button class="link" onclick="go('Openings')">View all ${icon('arrow')}</button></div>
  ${due().length ? '<button class="btn" onclick="start(due()[0])">Review next due line</button>' : ''}
  <div class="grid">${next.map((i) => tile(i)).join('')}</div>`
@@ -888,7 +888,7 @@ function settings() {
    .join('')}
  ${FamilySync.button()}
  ${browserSettings()}<div class="actions"><button class="btn" onclick="backup()">Export backup</button><button class="btn" onclick="restoreForm()">Restore</button></div>
- <button class="link" onclick="credits()">Opening Coach 5.2 · Credits</button>
+ <button class="link" onclick="credits()">Opening Coach 5.3 · Credits</button>
  <button class="btn primary" onclick="closeModal()">Done</button>`,
   )
 }

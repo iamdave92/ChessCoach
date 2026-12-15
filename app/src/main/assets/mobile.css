@@ -121,3 +121,8 @@ nav svg{display:none}
 .italian .side .actions .btn{flex:1}
 .italian .side strong,.italian .side b{line-height:1.35}
 @media(max-width:600px){.italian .side{gap:5px}.italian .side .btn{min-height:42px;padding:9px}.itMenu .btn{font-size:14px;padding:12px}}
+.courseCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.courseCards button{margin:0;min-width:0}
+.itEntry[data-course="ponziani"]{background:linear-gradient(110deg,#1e3536,#172622);color:#9ce3cd;border-color:#426c64}
+.itEntry[data-course="french"]{background:linear-gradient(110deg,#232f42,#1a212d);color:#b8d6ff;border-color:#435d81}
+@media(max-width:950px){.courseCards{grid-template-columns:1fr;gap:7px}.courseCards .itEntry{padding:10px 14px}}
