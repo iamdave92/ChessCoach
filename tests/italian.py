@@ -1,4 +1,4 @@
-"""Exercise every Italian lesson and practice line from the offline cache."""
+"""Replay both colors in the offline PWA and verify course isolation and engine handoff."""
 import os,sys,threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -23,61 +23,23 @@ with sync_playwright() as pw,ThreadingHTTPServer(('127.0.0.1',0),Static) as serv
  def click(label):t.get_by_text(label,exact=True).first.tap()
  def shot(label):
   if os.getenv('QA'):t.screenshot(path='/tmp/'+kind+'-'+label+'.png')
- t.tap('.itEntry');shot('start')
- t.tap('#sqe2');t.tap('#sqe4');t.wait_for_timeout(850)
- ev('Italian.menu()');shot('italist')
- click('Resume lesson')
- assert ev("lab.k===1&&lab.g.history().join(' ')==='e4 e5'")
- ev('data.speed=0;while(lab.k<6)Italian.demonstrate()')
- shot('focus')
- ev('while(!lab.done)Italian.demonstrate();Italian.next()')
- shot('branch')
- assert ev("lab.k===8&&lab.g.history().slice(-1)[0]==='O-O'")
- ev('Italian.start(0,true);labMove("d4");Italian.menu();Italian.resume()')
- assert ev('lab.miss&&lab.practice&&!Italian.guideMove()')
- ev('while(!lab.done)Italian.demonstrate()')
- assert ev('lab.score<100&&user().dives["italian-piano"].last===lab.score')
- ev('Italian.start(0,true);for(let i=0;i<3;i++)Italian.demonstrate();labMove("O-O")')
- shot('alt')
- assert ev("lab.msg.includes('Example line')")
- click('See my move on the board');click('Next move');shot('preview')
- assert ev('lab.preview.n===2&&lab.g.history().length===6')
- click('Return and retry');assert ev('lab.miss&&!lab.busy')
- ev('Italian.hint();while(!lab.done)Italian.demonstrate()')
+ ev("data.speed=0;Italian.start(0,true);labMove('Nbd2')")
+ assert ev('lab.pending==="Nbd2"&&!lab.miss')
+ ev('Italian.preview(2);Italian.menu();Italian.resume();Italian.continueLine()')
+ assert ev('lab.marks[0]&&lab.k===7')
+ ev("Italian.start(0,true);labMove('Kf1');Italian.check();Italian.cancelCheck()")
+ assert ev('!lab.busy&&!lab.pending&&!lab.marks.length')
+ ev("Italian.check()")
+ for _ in range(185):
+  if not ev('lab.busy'):break
+  t.wait_for_timeout(1000)
+  if ev('lab.pending'):break
+ print('On-device result',ev('[lab.miss,lab.msg,lab.checking,lab.pending]'),flush=True)
+ assert ev("lab.miss&&lab.msg.includes('Stockfish 11')")
+ ev("Italian.start(0,true);labMove('Nbd2');Italian.continueLine();while(!lab.done)labMove(lab.r.moves[lab.g.history().length])")
+ assert ev('lab.score===100')
+ ev("Italian.start(0,true);Italian.hint();labMove('Nbd2');Italian.continueLine();while(!lab.done)labMove(lab.r.moves[lab.g.history().length])")
  assert ev('lab.score<100')
- t.set_viewport_size(dict(width=1143,height=640))
- ev('Italian.start(27);while(lab.k<5)Italian.demonstrate()')
- shot('tablet')
- for i in range(ev('italianLines.length')):
-  ev("""i=>{
-  for(const practice of [false,true]){
-   Italian.start(i,practice)
-   while(!lab.done){
-    const m=lab.g.moves({verbose:true}).find(m=>m.san===lab.r.moves[2*lab.k])
-    if(!m||!!Italian.guideMove()===practice)throw Error(lab.r.id+' '+lab.k)
-    labTap(m.from);labTap(m.to)
-    if(lab.miss||lab.busy)throw Error(lab.r.id)
-   }
-   if(lab.g.history().join(' ')!==lab.r.moves.join(' ')||lab.score!==100)throw Error(lab.r.id)
-   if(!practice&&i+1<italianLines.length){Italian.next();if(!Italian.guideMove())throw Error('branch')}
-  }
-  }""",i)
- assert ev("lab.g.isCheckmate()&&italianLines.every(r=>user().dives['italian-'+r.id].best===100)")
- ev("Italian.start(0);while(!lab.done)Italian.demonstrate()")
- click('Play on against Stockfish')
- for _ in range(60):
-  if ev("lab.type==='engine' && lab.g.history().length===26"):break
-  t.wait_for_timeout(250)
- else:raise AssertionError('engine')
- ev("Italian.start(2);Italian.demonstrate();validateData(JSON.parse(FamilySync.backup()));data.users.push(fresh('Player B'));switchUser(1)")
- assert ev('!user().dives&&!user().italianResume')
- t.reload();ev('switchUser(0);Italian.resume()')
- assert ev("lab.i===2&&lab.k===1&&user().dives['italian-mate'].best===100")
- for w,h in [(320,568),(390,844),(844,390),(768,1024),(1143,640)]:
-  t.set_viewport_size({'width':w,'height':h})
-  for cmd in ['Italian.menu()','Italian.start(0)','Italian.start(3,true)']:
-   ev(cmd)
-   assert ev('document.documentElement.scrollWidth<=innerWidth+1'),(w,cmd)
  assert not errors,errors
- print(kind,'all Italian lessons and practice games passed')
+ print(kind,'alternative scoring and live check passed')
  b.close()

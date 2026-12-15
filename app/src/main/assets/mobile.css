@@ -126,3 +126,11 @@ nav svg{display:none}
 .itEntry[data-course="ponziani"]{background:linear-gradient(110deg,#1e3536,#172622);color:#9ce3cd;border-color:#426c64}
 .itEntry[data-course="french"]{background:linear-gradient(110deg,#232f42,#1a212d);color:#b8d6ff;border-color:#435d81}
 @media(max-width:950px){.courseCards{grid-template-columns:1fr;gap:7px}.courseCards .itEntry{padding:10px 14px}}
+.italian .analysis,.italian .sample{border:1px solid #34483d;padding:8px 11px;border-radius:12px;font-variant-numeric:tabular-nums}
+.italian .analysis summary{color:#bfdfbc;min-height:24px;line-height:24px}
+.italian .analysis p,.itMenu details>p{font-size:14px;line-height:1.45;margin:8px 0}
+.italian .sample{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.italian .sample small{flex:1;min-width:110px}
+.italian .sample select{width:auto;max-width:100%;font-size:16px;min-height:36px;padding:5px}
+.itMenu details>.btn{margin:5px 3px}
+.italian .side{min-width:0}
