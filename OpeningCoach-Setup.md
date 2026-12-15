@@ -1,4 +1,4 @@
-# Opening Coach 5.1 • Family setup
+# Opening Coach 5.2 • Family setup
 
 [Opening Deep Dive](Deep-Dive.md) adds seven offline lessons across three openings. Start from Openings or Studio. No Firebase setup is required.
 
@@ -6,7 +6,7 @@
 
 The simplest option is Cloudflare Pages. Only the person publishing needs a hosting account. The web app will be public. By default, profiles and backups stay on each device. Optional Family Sync sends shared progress to a privately configured Firebase project. Never upload a backup or signing key to the website.
 
-1. Download **OpeningCoach-5.1-PWA.zip**. Keep it zipped.
+1. Download **OpeningCoach-5.2-PWA.zip**. Keep it zipped.
 2. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, choose **Create application** and select the Pages option for dragging and dropping files. Choose a project name.
 3. Upload the PWA ZIP and deploy. Share the production HTTPS address ending in `.pages.dev`. Keep using this address for future updates. A different hostname gets separate progress.
 4. To upgrade, create a production deployment in the same project with the next web ZIP. Keep the site files unchanged. HTML, JS or CSS optimization services can interfere with offline validation.
@@ -21,7 +21,7 @@ Use a dedicated public repository on GitHub Free. Put the **contents** of the ex
 
 - **iPhone and iPad** — Open the production address in Safari. Tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add. Open the new icon online. Keep it open until **Offline ready** appears. [Apple instructions](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iph42ab2f3a7/ios).
 - **Desktop** — Open the same URL. Use your browser’s install option if available or bookmark it.
-- **Galaxy Tab A7** — Export a backup, open OpeningCoach-5.1.apk and choose Update. Keep the existing installation in place. If Android refuses the update, keep the old app and backup while checking its version and signature.
+- **Galaxy Tab A7** — Export a backup, open OpeningCoach-5.2.apk and choose Update. Keep the existing installation in place. If Android refuses the update, keep the old app and backup while checking its version and signature.
 
 On the installed web app, enable airplane mode, close and reopen, play an opening, start a puzzle and try Stockfish in Studio. Reconnect afterward. The app checks 129 resources, about 15 MB uncompressed, including the full built-in puzzle collection. Storage can be cleared by the browser or operating system. If setup stalls, reconnect, tap the status and check offline files. Use **Update ready** after finishing a lesson. Close other app windows before applying updates. Avoid private browsing.
 

@@ -71,6 +71,7 @@ function reward(points, kind) {
   save()
 }
 function studioHTML() {
+  if (lab?.type === 'italian') return Italian.screen()
   if (lab?.type.startsWith('deep')) return deep.screen()
   if (lab?.type === 'puzzle') return puzzleScreen()
   if (!lab) {
@@ -78,6 +79,7 @@ function studioHTML() {
       completed = d?.date === day() ? d.k : 0
     let tools = [
       ['Daily challenge', completed + ' / 17 · Review, learn and recognize positions.', 'dailyStart()'],
+      ['Italian Game', 'Play through the opening and learn how to answer each reply.', 'Italian.resume()'],
       ['Opening Deep Dive', 'Recognize mistakes, compare moves and practice the response.', 'deep.menu()'],
       ['Opening explorer', 'Choose lines, play either side and follow randomized replies.', 'selectLines()'],
       ['Trap library', 'Play the combination or prevent it. Twelve guided positions.', 'trapMenu()'],
@@ -160,6 +162,7 @@ function labTap(q) {
   labMove(options[0].san)
 }
 function rejectLab(msg, q) {
+  if (lab.type === 'italian') return Italian.wrong(msg, q)
   if (lab.type === 'puzzle') return puzzleWrong(q, 'Illegal move')
   lab.msg = msg
   flash = q
@@ -190,6 +193,7 @@ function recordMove(m) {
   sound(470)
 }
 function labMove(m) {
+  if (lab.type === 'italian') return Italian.move(m)
   if (lab.type === 'deep') return deep.move(m)
   if (lab.type === 'puzzle') return puzzleMove(m)
   let a = lab

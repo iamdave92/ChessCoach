@@ -109,3 +109,15 @@ nav svg{display:none}
 .deepgame .side{gap:9px}
 .deepgame details p{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.deepgame .side>p{padding:8px 10px;font-size:14px;line-height:1.36}.deepgame .side{gap:6px}.deepgame h2{font-size:19px}.dives .grid{gap:10px}.dives .card{padding:14px;gap:8px}.dives .btn{padding:11px 6px;font-size:14px}.dives .opening h2{font-size:18px}.deepgame .side .link{min-height:32px}}
+.itEntry{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border:1px solid #846a39;border-radius:15px;background:linear-gradient(110deg,#393326,#1c251f);color:var(--gold);text-align:left}
+.itEntry small{display:block;margin-top:4px;color:#e1ddcf;line-height:1.4}
+.itEntry svg{flex:none}
+.itMenu{max-width:700px;margin:auto}
+.itMenu summary{cursor:pointer;font-weight:700;padding:8px 0}
+.itMenu summary small{float:right;color:var(--green)}
+.itMenu article{border-top:1px solid #364237;padding:16px 0 4px}
+.itMenu article p{margin:4px 0 10px}
+.italian .side h2{color:var(--green)}
+.italian .side .actions .btn{flex:1}
+.italian .side strong,.italian .side b{line-height:1.35}
+@media(max-width:600px){.italian .side{gap:5px}.italian .side .btn{min-height:42px;padding:9px}.itMenu .btn{font-size:14px;padding:12px}}

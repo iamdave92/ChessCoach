@@ -1,8 +1,10 @@
-# Opening Coach 5.1
+# Opening Coach 5.2
+
+[Italian Game](Italian.md) adds a guided course with 34 games from the White side. Start on Home. Each new line returns to the decision that changes the plan.
 
 [Opening Deep Dive](Deep-Dive.md) adds seven offline lessons across three openings. Start from Openings or Studio. No Firebase setup is required.
 
-See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and [private Family Sync](Family-Sync.md). For Android 12, export a backup and install OpeningCoach-5.1.apk as an update. The package and signing certificate match 4.0 and 5.0. The Kotlin WebView permits HTTPS requests to three Firebase hosts for optional sync. Local play requires no Firebase project.
+See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and [private Family Sync](Family-Sync.md). For Android 12, export a backup and install OpeningCoach-5.2.apk as an update. The package and signing certificate match 4.0, 5.0 and 5.1. The Kotlin WebView permits HTTPS requests to three Firebase hosts for optional sync. Local play requires no Firebase project.
 
 ## Puzzles
 

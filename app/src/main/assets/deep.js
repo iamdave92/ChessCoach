@@ -35,6 +35,7 @@ const deep = (() => {
   function shortcut(i) {
     const group = deepGroups.findIndex((g) => g.name === lines[i].name)
     if (i >= built || group < 0) return ''
+    if (group === 0) return Italian.entry() + action('Quick drills', 'menu(0)')
     return action(
       'Deep Dive · ' + cases(group).length + ' mistakes as ' + color(deepGroups[group].side),
       'menu(' + group + ')',
@@ -101,6 +102,7 @@ const deep = (() => {
       })
       .join('')
     return (
+      (k === 0 ? Italian.entry() : '') +
       '<section class="dives"><div class="row between"><span class="eyebrow">' +
       esc(user().name) +
       ' · ' +
@@ -480,6 +482,7 @@ const deep = (() => {
   }
   return {
     undo,
+    log,
     screen,
     update,
     validate,
