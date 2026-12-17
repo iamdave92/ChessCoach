@@ -1,4 +1,4 @@
-# Opening Coach 5.4
+# Opening Coach 5.5
 
 [Three reviewed courses](Courses.md) cover Italian, Ponziani and French positions. Each course remembers your last unfinished game separately.
 

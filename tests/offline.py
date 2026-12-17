@@ -4,7 +4,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 base=Path(__file__).resolve().parents[1]
-bundle=zipfile.ZipFile(base/'build/OpeningCoach-5.4-PWA.zip')
+bundle=zipfile.ZipFile(base/'build/OpeningCoach-5.5-PWA.zip')
 class Fixture(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_GET(self):

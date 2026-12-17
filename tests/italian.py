@@ -27,7 +27,7 @@ with sync_playwright() as pw,ThreadingHTTPServer(('127.0.0.1',0),Static) as serv
  assert ev('lab.pending==="Nbd2"&&!lab.miss')
  ev('Italian.preview(2);Italian.menu();Italian.resume();Italian.continueLine()')
  assert ev('lab.marks[0]&&lab.k===7')
- ev("Italian.start(0,true);labMove('Kf1');Italian.check();Italian.cancelCheck()")
+ ev("Italian.start(0,true);labMove('Ke2');Italian.check();Italian.cancelCheck()")
  assert ev('!lab.busy&&!lab.pending&&!lab.marks.length')
  ev("Italian.check()")
  for _ in range(185):

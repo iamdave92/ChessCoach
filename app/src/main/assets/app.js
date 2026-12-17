@@ -888,7 +888,7 @@ function settings() {
    .join('')}
  ${FamilySync.button()}
  ${browserSettings()}<div class="actions"><button class="btn" onclick="backup()">Export backup</button><button class="btn" onclick="restoreForm()">Restore</button></div>
- <button class="link" onclick="credits()">Opening Coach 5.4 · Credits</button>
+ <button class="link" onclick="credits()">Opening Coach 5.5 · Credits</button>
  <button class="btn primary" onclick="closeModal()">Done</button>`,
   )
 }

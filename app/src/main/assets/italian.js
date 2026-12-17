@@ -34,11 +34,13 @@ function openingCourse(name, title, side, chapters, lines) {
     if (
       i < 0 ||
       !Array.isArray(b.marks) ||
-      b.version !== 54 ||
+      ![54,55].includes(b.version) ||
       b.marks.length >= lines[i].refs.length ||
       !b.marks.every((x) => typeof x === 'boolean')
     )
       return null
+    if (id === 'french' && b.id === 'early' && b.version === 54 && b.marks.length >= 7)
+      return { i, practice: b.practice === true, marks: b.marks.slice(0,7), revised: true, miss: false }
     return {
       i,
       marks: b.marks.slice(),
@@ -80,7 +82,7 @@ function openingCourse(name, title, side, chapters, lines) {
   function remember() {
     const { r, marks, practice, miss } = lab
     user()[resumeKey] = {
-      version: 54,
+      version: 55,
       id: r.id,
       marks: marks.slice(),
       practice,
@@ -97,7 +99,7 @@ function openingCourse(name, title, side, chapters, lines) {
         b.i,
         b.practice,
         lines[b.i].start + b.marks.length,
-        b.legacy ? 'This lesson changed. Restarting at the first reviewed position.' : '',
+        b.revised ? 'This continuation changed. Resume at move 9.' : b.legacy ? 'This lesson changed. Restarting at the first reviewed position.' : '',
         b,
       )
     else if (lines.every((r) => stat(r).learned)) menu()
@@ -466,12 +468,67 @@ function openingCourse(name, title, side, chapters, lines) {
       '</select></div>'
     )
   }
+  // The walkthrough and the searched continuation can choose different replies.
+  // Keep the engine examples on a separate board and out of the student's history.
+  function examples() {
+    const a = lab, [, best, options, allowed] = position()
+    const ignored = missedThreats[a.r.refs[a.k - a.r.start]]
+    const lines = [['Course move', best]]
+    if (ignored) lines.push(['If ' + them + ' overlooks the attack', ignored])
+    const candidates = Object.values(options).filter(t => t[2] >= 20)
+    const lower = candidates.filter(t => !allowed.includes(t[1][0]) && t[0] < best[0] - 30)
+      .sort((a,b) => b[0]-a[0])[0]
+    const otherChoice = candidates.filter(t => allowed.includes(t[1][0])).sort((a,b) => b[0]-a[0])[0]
+    if (lower) lines.push(['Lower evaluation', lower])
+    if (otherChoice) lines.push(['Also full credit', otherChoice])
+    return lines
+  }
+  function study(i) {
+    const a = lab
+    if (!guideMove()) return
+    const [label, result] = examples()[i]
+    a.study = {label, result, previous: a.example}
+    a.example = result[1]
+    preview(1)
+  }
+  function compare() {
+    return '<details class="analysis course-examples"><summary>Explore replies and alternatives</summary>' +
+      '<p>Follow a line on the board. The lesson may play a different reply. Plus favors ' + us + '.</p>' +
+      examples().map(([label, [score, pv, depth]], i) =>
+        '<b>' + label + '</b><p>' + pv.slice(0, 5).join(' ') +
+        '</p>' + link('Replay · ' + val(score) + ' · depth ' + depth, 'study(' + i + ')')
+      ).join('') + '</details>'
+  }
+  function effect(board, m) {
+    const who = color(m.color)
+    if (board.isCheckmate()) return who + ' delivers checkmate.'
+    if (m.san.startsWith('O-O')) return who + (m.san.startsWith('O-O-O') ? ' castles queenside.' : ' castles kingside.')
+    const targets = board.board().flat().filter(p => p && p.color !== m.color && p.type !== 'k' &&
+      board.attackers(p.square, m.color).includes(m.to))
+      .sort((a,b) => 'qrbnp'.indexOf(a.type) - 'qrbnp'.indexOf(b.type))
+    const parts = []
+    if (m.captured) parts.push('takes the ' + names[m.captured] + (m.flags.includes('e') ? ' en passant' : ' on ' + m.to))
+    if (board.isCheck()) parts.push('gives check')
+    if (targets.length) parts.push('puts pressure on the ' + names[targets[0].type] + ' on ' + targets[0].square)
+    if (!parts.length) return who + ' moves the ' + names[m.piece] + ' from ' + m.from + ' to ' + m.to + '.'
+    return who + ' ' + parts.join(' and ') + '.'
+  }
+  function followUp() {
+    const [, [, pv]] = position()
+    if (pv.length < 2) return ''
+    const b = new Chess(lab.g.fen())
+    b.move(pv[0])
+    const reply = b.move(pv[1])
+    let text = effect(b, reply)
+    if (pv[2]) text += ' ' + effect(b, b.move(pv[2]))
+    return '<p><small>One example · ' + pv.slice(0,3).join(' ') + '</small><br>' + text + '</p>'
+  }
   function evaluation() {
     const a = lab,
       [, t, alts, allowed] = position(),
       prior = a.r.before[a.k - a.r.start]
     return `<details class="analysis"><summary>${us} · ${val(prior[0])} → ${val(t[0])} &nbsp; · &nbsp; Depth ${t[2]}</summary>
-    <p>Before ${them} played ${a.last.san}, the engine preferred ${prior[2]} (depth ${prior[1]}). After the move, ${t[1][0]} evaluates to ${val(t[0])}. Plus favors ${us}. Small differences may be search noise.</p>
+    <p>Before ${them} played ${a.last.san}, the engine’s top choice was ${prior[2]} (depth ${prior[1]}). After the move, ${t[1][0]} evaluates to ${val(t[0])}. Plus favors ${us}. Small differences may be search noise.</p>
     ${allowed.length ? '<b>Also full credit</b><p>' + allowed.map((m) => m + ' ' + val(alts[m][0]) + ' (d' + alts[m][2] + ')').join(' · ') + '</p>' : ''}
     <small>Stockfish 15.1 · engine estimate</small></details>`
   }
@@ -516,7 +573,7 @@ function openingCourse(name, title, side, chapters, lines) {
  ${practice && miss && !m && !msg ? '<small>Retry · this move has already been attempted.</small>' : ''}
  <div class="actions">${practice && !m ? action('Show hint', 'hint()') : (!practice && k > r.start ? action('Back', 'back()') : '') + action('Play ' + m.san, 'demonstrate()', true)}</div>
  ${practice && !m ? '<small>Hints cost one move.</small>' : ''}
- ${m ? evaluation() : ''}${focus && !practice ? frequency(r) : ''}`
+ ${m ? followUp() + compare() + evaluation() : ''}${focus && !practice ? frequency(r) : ''}`
   }
   // Replay on a separate board so reviewing a candidate never changes a score or bookmark.
   function preview(n) {
@@ -527,6 +584,10 @@ function openingCourse(name, title, side, chapters, lines) {
       a.preview = null
       a.busy = false
       a.last = a.originalLast
+      if (a.study) {
+        a.example = a.study.previous
+        a.study = null
+      }
     } else {
       if (!a.preview) a.originalLast = a.last
       a.busy = true
@@ -547,6 +608,16 @@ function openingCourse(name, title, side, chapters, lines) {
       ${action('Continue lesson', 'continueLine()', true)}
       ${n < a.example.length ? action('See reply', 'preview(' + (n + 1) + ')') : ''}
       ${!a.preview.board.isGameOver() ? btn('Play this branch', 'playEngine(lab.g.history().concat(lab.example.slice(0,lab.preview.n)), lab.side, 1)') : ''}`
+    }
+    if (a.study) {
+      const { label, result } = a.study
+      return `<h2>${label}</h2>
+        <p>${a.example.slice(0,n).join(' ')}</p>
+        <p>${effect(a.preview.board,m)}</p>
+        <small>Line evaluation · ${val(result[0])} for ${us} · Stockfish 15.1 depth ${result[2]}</small>
+        <div class="actions">${n>1 ? action('Back', 'preview('+(n-1)+')') : ''}
+        ${n<a.example.length ? action('Next move', 'preview('+(n+1)+')', true) : ''}</div>
+        ${action('Return to decision','preview(0)')}`
     }
     const description =
       (m.color === 'b' ? 'Black' : 'White') +
@@ -596,7 +667,7 @@ function openingCourse(name, title, side, chapters, lines) {
     const { caseIndex: i, step: n } = a,
       [num, j, p, old, t] = reviewedCases[i]
     const why = [
-      'The knight takes on d4 while the black knight on e4 is pinned. If the c6 knight recaptures, your c-pawn can take back.',
+      'Your queen on e2 pins the e4 knight to the king as you take on d4. If the c6 knight recaptures, your c-pawn can take back.',
       'The bishop attacks the queen. Keep the tension on c5 until Black has answered the larger threat.',
       'Develop and prepare to castle. The knight on d2 can wait until your king has a safe home.',
       'Reinforce e4 while freeing the c1 bishop. A pawn on d4 would give Black another target.',
@@ -616,6 +687,7 @@ function openingCourse(name, title, side, chapters, lines) {
     side,
     lines,
     preview,
+    study,
     entry,
     resume,
     start,
