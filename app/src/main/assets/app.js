@@ -805,6 +805,7 @@ function home() {
   return `<div class="eyebrow">Your training</div><h1 style="margin-top:6px">${s ? 'Welcome back' : 'Welcome'}, ${esc(user().name)}.</h1>
  <div class="row between wrap"><button class="link" onclick="studio()">Training studio · Daily challenge, traps & more ${icon('arrow')}</button>${familyLink()}</div>
  <div class="hero"><div class="stack"><div class="eyebrow">${s ? (s.done ? 'Last session' : 'Continue training') : 'First lesson'}</div><div><h1>${esc(l.name)}</h1><p>${s?.shuffle && !s.done ? 'Mystery variation' : esc(l.variation)} · ${color(l.side)}</p></div><button class="btn primary" onclick="resume()">${s ? (s.done ? 'Train again' : 'Continue') : 'Start learning'} ${icon('arrow')}</button></div>${mini(s?.shuffle ? family(i)[0] : i)}</div>
+  ${GameReview.entry()}
   ${courseCards()}
  <div class="row between wrap"><h2>${due().length ? due().length + ' due for review' : 'Practice next'}</h2><button class="link" onclick="go('Openings')">View all ${icon('arrow')}</button></div>
  ${due().length ? '<button class="btn" onclick="start(due()[0])">Review next due line</button>' : ''}
@@ -888,7 +889,7 @@ function settings() {
    .join('')}
  ${FamilySync.button()}
  ${browserSettings()}<div class="actions"><button class="btn" onclick="backup()">Export backup</button><button class="btn" onclick="restoreForm()">Restore</button></div>
- <button class="link" onclick="credits()">Opening Coach 5.5 · Credits</button>
+ <button class="link" onclick="credits()">Opening Coach 5.6 · Credits</button>
  <button class="btn primary" onclick="closeModal()">Done</button>`,
   )
 }

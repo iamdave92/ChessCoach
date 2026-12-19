@@ -1,4 +1,16 @@
-# Opening Coach 5.5
+# Opening Coach 5.6
+
+## Review my games
+
+From Home or Studio, choose **Review my games**. Enter a public Chess.com username, tap **Find games**, choose Quick (depth 10) or Deeper (depth 14), and select a finished game. Use **Refresh** for later games or **Show older games** for the next page. Chess.com can delay updates. The app reads the public archive index and month files in sequence. It filters out variants and supports the normal starting position. You can also paste or open one finished PGN with a result, up to 150 KB and 1,000 half-moves.
+
+Keep the app visible during analysis. Stockfish.js 11 searches each position on the device. Select moves with the arrows or menu. Tap a continuation to replay it, then reset to the original decision. The first move of the played line is from your actual game. Subsequent moves in that line are engine forecasts. The alternative starts from the same board.
+
+Scores are shown from your side. The app compares evaluations before and after each move, treating an exact engine match as zero loss. It flags estimated losses of at least half a pawn and links your six largest swings. These estimates can change with depth, engine version or search noise. Repetition and fifty-move draw opportunities are treated as draws. This review does not affect the leaderboard.
+
+Chess.com receives the username during lookup. Each profile remembers its username in the local progress data, including exported backups. One last review per profile is cached separately on this device for offline replay. It is excluded from backup and family sync. The forget button clears the saved name and cached review. No password, API key, database or hosting changes are required.
+
+Run python tools/build_web.py and python tests/review.py chromium or python tests/review.py webkit with Playwright. These tests substitute public archive responses and use the actual local chess engine.
 
 [Three reviewed courses](Courses.md) cover Italian, Ponziani and French positions. Each course remembers your last unfinished game separately.
 
@@ -6,7 +18,7 @@
 
 [Opening Deep Dive](Deep-Dive.md) adds seven offline lessons across three openings. Start from Openings or Studio. No Firebase setup is required.
 
-See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and [private Family Sync](Family-Sync.md). The Android project shares the reviewed assets. In-place APK updates require the original signing key. The PWA works independently. The Kotlin WebView permits HTTPS requests to three Firebase hosts for optional sync. Local play requires no Firebase project.
+See [the setup guide](OpeningCoach-Setup.md) for hosting, installation, progress transfer, shared architecture and [private Family Sync](Family-Sync.md). The Android project shares the reviewed assets. In-place APK updates require the original signing key. The PWA works independently. The Kotlin WebView permits HTTPS requests to api.chess.com for public games and three Firebase hosts for optional sync. Local play requires no Firebase project.
 
 ## Puzzles
 

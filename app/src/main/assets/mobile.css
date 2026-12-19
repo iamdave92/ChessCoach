@@ -134,3 +134,36 @@ nav svg{display:none}
 .italian .sample select{width:auto;max-width:100%;font-size:16px;min-height:36px;padding:5px}
 .itMenu details>.btn{margin:5px 3px}
 .italian .side{min-width:0}
+
+/* Public games and local engine review */
+.gr-entry,.gr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
+.gr-entry{margin:12px 0}
+.gr-entry span,.gr-row span{display:grid;gap:5px;overflow-wrap:anywhere}
+.gr-entry svg,.gr-row svg{width:19px;flex-shrink:0}
+.gr-list{max-width:670px;margin:0 auto;overflow-wrap:anywhere}
+.gr-list input,.gr-list textarea,.gr-list select,.gr-report select{font-size:16px;min-width:0}
+.gr-list progress{width:100%;accent-color:var(--green)}
+.gr-list summary,.gr-report summary{cursor:pointer;padding:8px 0}
+.gr-form{display:flex;align-items:end;gap:8px}
+.gr-form label{display:grid;flex:1;min-width:0;gap:6px;font-size:14px}
+.gr-form input{width:100%}
+.gr-row{padding:14px 4px;border-bottom:1px solid #37443b}
+.gr-row span:nth-child(2){flex:1}
+.gr-result{width:50px;font-weight:700}
+.gr-report .side{min-width:0;overflow-wrap:anywhere}
+.gr-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+.gr-nav .btn{font-size:24px;padding:2px}
+.gr-nav :disabled{opacity:.35}
+.gr-pv>div{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.gr-pv button{padding:8px;background:#28382f;border-radius:7px;font-size:14px}
+.gr-pv .on{background:var(--gold);color:#101612}
+.gr-report .actions{flex-wrap:wrap;margin-top:7px}
+.gr-report .actions .btn{min-width:68px;flex:1}
+@media(max-width:380px){.gr-form{display:grid;grid-template-columns:1fr}}
+.gr-report .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gr-pv button{white-space:nowrap}
+.gr-list summary{list-style:none}
+.gr-list summary:before,.gr-report summary:before{content:'＋ ';color:var(--green)}
+.gr-list [open] summary:before,.gr-report [open] summary:before{content:'− '}
+.gr-report summary{list-style:none}
+.gr-list summary::-webkit-details-marker,.gr-report summary::-webkit-details-marker{display:none}

@@ -16,6 +16,7 @@ const btn = (label, fn, primary = false) =>
   `<button class="btn ${primary ? 'primary' : ''}" onclick="${fn}">${label}</button>`
 const header = (a, b) => `<div><h1>${esc(a)}</h1><p>${esc(b)}</p></div>`
 function stopStudio() {
+  if (lab?.type === 'review') GameReview.stop(lab)
   clearInterval(puzzleClock)
   clearTimeout(delay)
   worker?.terminate()
@@ -71,6 +72,7 @@ function reward(points, kind) {
   save()
 }
 function studioHTML() {
+  if (lab?.type === 'review') return GameReview.screen(lab)
   if (lab?.type === 'course') return lab.course.screen()
   if (lab?.type.startsWith('deep')) return deep.screen()
   if (lab?.type === 'puzzle') return puzzleScreen()
@@ -79,6 +81,7 @@ function studioHTML() {
       completed = d?.date === day() ? d.k : 0
     let tools = [
       ['Daily challenge', completed + ' / 17 · Review, learn and recognize positions.', 'dailyStart()'],
+      ['Review my games', 'Choose a recent Chess.com game and analyze it on this device.', 'GameReview.open()'],
       ...courses.map(c => [c.title, 'Play as ' + color(c.side) + ' · ' + c.lines.length + ' guided games', c.name + '.resume()']),
       ['Opening Deep Dive', 'Recognize mistakes, compare moves and practice the response.', 'deep.menu()'],
       ['Opening explorer', 'Choose lines, play either side and follow randomized replies.', 'selectLines()'],

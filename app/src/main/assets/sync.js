@@ -152,7 +152,11 @@ const FamilySync = (() => {
   function seed() {
     const h = copy({ schema: 1, catalog: built, acks: {}, users: data.users, custom: data.custom })
     for (const x of [...h.users, ...h.custom, ...h.users.flatMap((u) => u.books || [])]) x.fid = random()
-    for (const u of h.users) u.session = null
+    for (const u of h.users) {
+      u.session = null
+      delete u.reviewId
+      delete u.chessCom
+    }
     return validate(h)
   }
   function install(h, mode) {
@@ -179,6 +183,10 @@ const FamilySync = (() => {
         u.session = source.session ? copy(source.session) : null
         if (u.session && u.session.id >= built) u.session.id += offset
       }
+      // Game review preferences belong to this device.
+      const local=part && part.users.includes(u) ? data.users[part.users.indexOf(u)] : old
+      if (local?.chessCom) u.chessCom=local.chessCom
+      if (local?.reviewId) u.reviewId=local.reviewId
       if (u.session && mode === 'sync') u.session.id = mapLine(h, u.session.id, oldIds)
     }
     const active = part

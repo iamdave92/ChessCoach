@@ -32,7 +32,7 @@ class MainActivity : Activity() {
             override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): WebResourceResponse? {
                 val remote = req.url
                 if (remote.scheme == "https" && remote.port == -1 &&
-                    remote.host in setOf("firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com")) return null
+                    remote.host in setOf("api.chess.com", "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com")) return null
                 val name = req.url.toString().removePrefix(origin)
                 if (req.url.toString() != origin + name || name !in files) return WebResourceResponse("text/plain","UTF-8",null)
                 val type = when(name.substringAfterLast('.')) {
